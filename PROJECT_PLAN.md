@@ -7,6 +7,7 @@ Hornettcom is intended to be an open source project that creates an intercom net
 - Mobile - Battery powered devices allow system to be used on walks, hikes, or anywhere.
 - Full Duplex - All devices are able to transmit and receive at the same time. Because devices use headsets, feedback is not a concern.
 - Local - Devices are short range, ensuring that we don't break FCC rules
+- Built on Standards - Uses existing standards as much as possible, uses existing libraries as much as possible.
 
 ## Key Technical Challenges
 
@@ -114,9 +115,60 @@ Hornettcom is intended to be an open source project that creates an intercom net
 - Strategic deep sleep between transmissions maximizes battery life
 
 ### Phase 2: Core Architecture
-- [ ] Design full-duplex audio processing architecture
-- [ ] Create initial project structure and documentation
-- [ ] Develop audio codec and transmission protocols
+- [x] Design full-duplex audio processing architecture
+- [x] Create initial project structure and documentation
+- [x] Develop audio codec and transmission protocols
+
+#### Full-Duplex Audio Processing Architecture
+**Core Framework: ESP-IDF + ESP-ADF + ESP-RTC Stack**
+- ESP-IDF I2S driver with full-duplex mode (shared clock signals)
+- ESP-ADF for audio processing pipeline and protocol support
+- ESP-RTC v1.2.0 for ultra-low latency real-time communication
+
+**Audio Processing Pipeline:**
+1. **Input Stage**: INMP441 I2S microphone → ESP32 I2S0 RX
+2. **DSP Processing**: ESP32-SpeexDSP library for AEC/NS/AGC
+   - Acoustic Echo Cancellation (AEC): Remove speaker feedback
+   - Noise Suppression (NS): Background noise reduction
+   - Automatic Gain Control (AGC): Consistent volume levels
+3. **Output Stage**: ESP32 I2S1 TX → MAX98357A I2S amplifier → TRRS
+
+**Library Stack:**
+- **Core**: ESP-IDF v5.3+ with I2S full-duplex support
+- **Audio Framework**: ESP-ADF v2.0+ for multimedia protocols
+- **DSP Processing**: ESP32-SpeexDSP for real-time audio enhancement
+- **Communication**: ESP-RTC with SIP stack and media protocols
+- **Alternative**: Arduino ESP_I2S library for simpler implementations
+
+**Architecture Benefits:**
+- Uses established libraries (avoiding reinvention per project requirements)
+- Professional-grade AEC/NS/AGC through SpeexDSP
+- Hardware-accelerated I2S with dual peripheral support
+- Mesh network compatibility through ESP-RTC SIP stack
+
+#### Audio Codec and Transmission Protocol Implementation
+**Multi-Codec Support for Interoperability:**
+- G.711 (PCMU/PCMA): Maximum compatibility, 64 kbps, 8 kHz sampling
+- G.722: Wideband HD audio, 64 kbps, 16 kHz sampling  
+- Opus: Variable bitrate 6-510 kbps, 48 kHz clock rate with dynamic adaptation
+- Automatic codec selection based on network conditions and peer capabilities
+
+**RTP/RTCP Protocol Stack:**
+- Standard RTP headers with mesh-optimized 1456-byte packet sizes
+- RTCP quality monitoring with 5-second reporting intervals
+- Jitter buffer and packet loss compensation algorithms
+- Round-trip time measurement for latency optimization
+
+**SIP Signaling for Device Discovery:**
+- Lightweight SIP implementation for mesh device discovery
+- SDP-based codec negotiation and capability exchange
+- Device registration and session management
+- Support for up to 32 concurrent devices in mesh network
+
+**Protocol Integration:**
+- ESP-RTC SIP stack adapted for mesh networking
+- RFC-compliant RTP payload formats for interoperability
+- RTCP feedback for quality monitoring and adaptive bitrate control
 
 ### Phase 3: Prototype Development
 - [ ] Prototype device-to-device discovery and pairing
@@ -144,6 +196,13 @@ Hornettcom is intended to be an open source project that creates an intercom net
 - [ ] FCC compliance verification
 
 ## Current Status
-**Phase 1 Complete:** Research & Compliance phase finished. All technical research completed including TRRS audio interface components, FCC Part 15 compliance requirements, ESP32-based mesh networking protocol design, and comprehensive battery power management planning.
+**Phase 2 Complete:** Core Architecture phase finished. Comprehensive system architecture designed including full-duplex audio processing pipeline, complete project structure with organized codebase, and professional audio codec/transmission protocol specifications.
 
-**Next:** Ready to begin Phase 2 - Core Architecture development.
+**Achievements:**
+- Full-duplex audio architecture with ESP32-SpeexDSP integration
+- Professional project structure with source, docs, hardware, examples, and tests
+- Multi-codec support (G.711, G.722, Opus) with automatic selection
+- RTP/RTCP protocol stack optimized for mesh networking
+- SIP signaling for device discovery and session management
+
+**Next:** Ready to begin Phase 3 - Prototype Development.

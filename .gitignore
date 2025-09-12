@@ -1,0 +1,38 @@
+# ESP-IDF Build System
+build/
+sdkconfig
+sdkconfig.old
+*.tmp
+
+# ESP-ADF
+components/esp-adf/
+managed_components/
+
+# IDE Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Hardware Design
+*.bak
+*.kicad_pcb-bak
+*.sch-bak
+*.pro.user
+
+# Documentation Build
+docs/_build/
+docs/doxygen/
+
+# Test Results
+test_results/
+coverage/
+
+# Temporary Files
+*.log
+*.tmp
