@@ -4,23 +4,78 @@ Test the core mesh networking functionality using ESP32 Feather hardware. This v
 
 ## Hardware Setup
 
-### ESP32 Feather V2 Devices
-- **LED:** Built-in LED on pin 13 for status indicators
-- **Button:** Boot button on pin 38 for interaction
-- **Features:** Serial output for detailed logging
-- **Multiple devices:** Use multiple Feather boards for mesh testing
+### Supported Devices
+- **ESP32 Feather V2:** LED pin 13, Boot button pin 38
+- **ESP32-S3-1.28 Round LCD:** LED pin 21, Boot button pin 0 (with built-in display)
+
+## Finding Your Device Port
+
+### Step 1: Connect Device and Find Port
+```bash
+# macOS - List USB serial devices
+ls /dev/tty.* | grep -i usb
+
+# Linux - List USB/ACM devices
+ls /dev/tty* | grep -E "(USB|ACM)"
+
+# Check USB device details (macOS)
+system_profiler SPUSBDataType | grep -A 5 -B 5 -i "serial\|cp210\|ch340\|ftdi"
+```
+
+**Common device paths:**
+- **macOS:** `/dev/tty.usbserial-*` or `/dev/tty.usbmodem*`
+- **Linux:** `/dev/ttyUSB*` or `/dev/ttyACM*`
+- **Windows:** `COM1`, `COM2`, etc.
+
+### Step 2: Verify Device Detection
+```bash
+# Test if device responds (replace YOUR_PORT with actual port)
+ls -la YOUR_PORT
+
+# Example:
+ls -la /dev/tty.usbmodem54ED0034851
+ls -la /dev/tty.usbserial-59690894371
+```
 
 ## Building and Flashing
 
+### For ESP32 Feather V2 (Default)
 ```bash
 cd examples/networking_test
-
-# Ensure ESP-IDF is active
 source ~/projects/personal/esp-idf/export.sh
-# Build and flash
+
+# Build and flash (replace YOUR_PORT)
 idf.py build
-idf.py -p PORT flash monitor
+idf.py -p YOUR_PORT flash monitor
 ```
+
+### For ESP32-S3-1.28 Round LCD
+```bash
+cd examples/networking_test
+source ~/projects/personal/esp-idf/export.sh
+
+# Configure for ESP32-S3-1.28
+idf.py menuconfig
+# Navigate to: "Hornett Network Test Configuration"
+# Enable: "Build for ESP32-S3-1.28 Round LCD Display"
+
+# Build and flash (replace YOUR_PORT)
+idf.py build
+idf.py -p YOUR_PORT flash monitor
+```
+
+### Troubleshooting Flash Issues
+
+**If flash fails with "port busy" or "connection failed":**
+
+1. **Manual boot mode:** Hold BOOT button, press RESET briefly, release BOOT
+2. **Check permissions (Linux):** `sudo chmod 666 /dev/ttyUSB0`
+3. **Close other programs:** Arduino IDE, PlatformIO, other terminals
+4. **Try different USB cable:** Some cables are power-only
+
+**Driver issues (macOS):**
+- **CH340 chips:** Download driver from WCH website
+- **CP210x chips:** Usually work with built-in macOS drivers
 
 ## Expected Behavior
 
@@ -40,6 +95,8 @@ idf.py -p PORT flash monitor
 ```
 I (12345) HORNETT_NET_TEST: 🚀 Hornettcom Network Stack Test  
 I (12350) HORNETT_NET_TEST: 🚀 Device: Feather-Test (ESP32-Feather-V2)
+# OR for ESP32-S3-1.28:
+I (12350) HORNETT_NET_TEST: 🚀 Device: ESP32S3-128-Test (ESP32-S3-1.28-LCD)
 I (15200) HORNETT_NET_TEST: 🔗 Parent connected - Feather-Test, layer: 2
 I (15250) HORNETT_NET_TEST: 🔍 Device discovered: Feather-Test-2 RSSI: -45
 I (20100) HORNETT_NET_TEST: 📤 Sent PING message #1 to aa:bb:cc:dd:ee:ff
