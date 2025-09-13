@@ -1,0 +1,6 @@
+menu "Hornett Network Test Configuration"
+
+    # Configuration options for network testing
+    # Currently supports ESP32 Feather V2 devices
+
+endmenu

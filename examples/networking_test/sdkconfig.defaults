@@ -1,0 +1,26 @@
+# ESP-IDF v5.5.1 Default Configuration for Hornettcom Networking Test
+
+# Enable mesh networking
+CONFIG_ESP_MESH_ENABLE=y
+
+# WiFi configuration
+CONFIG_ESP32_WIFI_ENABLED=y
+CONFIG_ESP_WIFI_11K_SUPPORT=y
+CONFIG_ESP_WIFI_11R_SUPPORT=y
+CONFIG_ESP_WIFI_11W_SUPPORT=y
+
+# Compiler optimizations
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# Main task stack size for mesh networking
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# Log levels for development
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# Flash and memory configuration
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_SINGLE_APP=y
+
+# ESP32 Feather V2 configuration
+# Default settings optimized for ESP32 Feather devices

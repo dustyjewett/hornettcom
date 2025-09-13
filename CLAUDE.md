@@ -25,12 +25,24 @@ ALWAYS maintain PROJECT_PLAN.md as the central planning document:
 
 ## Git Commit Guidelines
 
+ALWAYS commit code changes frequently and consistently:
+
+**When to commit:**
+- After completing any significant code change or fix (even small ones)
+- When completing a logical unit of work (e.g., fixing build errors, updating documentation, adding features)
+- At natural stopping points in development
+- Before and after major refactoring or cleanup work
+- When reaching milestones in development phases
+
+**Commit message format:**
 ALWAYS write commit messages that explain WHY changes were made, not WHAT was changed:
 - Focus on the motivation, purpose, or problem being solved
 - Avoid describing the obvious mechanics of the change
 - Example: "Establish project structure to enable systematic development" instead of "Add PROJECT_PLAN.md and update CLAUDE.md"
 - Keep the first line under 50 characters when possible
 - Use imperative mood ("Fix bug" not "Fixed bug" or "Fixes bug")
+
+**Important:** DO NOT wait for explicit user requests to commit. Proactively commit all work as you complete it.
 
 # important-instruction-reminders
 Do what has been asked; nothing more, nothing less.

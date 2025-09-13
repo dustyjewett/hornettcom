@@ -9,7 +9,8 @@
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "../../src/network/mesh_discovery.h"
+#include "string.h"
+#include "../../../src/network/mesh_discovery.h"
 
 static int callback_count = 0;
 static hornett_mesh_device_t last_discovered_device;

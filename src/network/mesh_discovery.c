@@ -10,6 +10,8 @@
 #include "esp_log.h"
 #include "esp_mesh.h"
 #include "esp_wifi.h"
+#include "esp_mac.h"
+#include "esp_timer.h"
 #include "string.h"
 
 static const char *TAG = "HORNETT_MESH";
@@ -42,7 +44,8 @@ esp_err_t hornett_mesh_start_discovery(void)
     
     mesh_addr_t id;
     if (esp_mesh_get_id(&id) == ESP_OK) {
-        ESP_LOGI(TAG, "Starting discovery, local ID: " MACSTR, MAC2STR(id.addr));
+        ESP_LOGI(TAG, "Starting discovery, local ID: %02x:%02x:%02x:%02x:%02x:%02x", 
+                MAC2STR(id.addr));
     }
     
     return ESP_OK;
@@ -86,7 +89,7 @@ esp_err_t hornett_mesh_add_discovered_device(const uint8_t* mac_addr,
         
         device_count++;
         
-        ESP_LOGI(TAG, "New device discovered: %s (" MACSTR "), RSSI: %d, Layer: %d",
+        ESP_LOGI(TAG, "New device discovered: %s (%02x:%02x:%02x:%02x:%02x:%02x), RSSI: %d, Layer: %d",
                 discovered_devices[device_count-1].device_id, MAC2STR(mac_addr), rssi, layer);
         
         // Notify callback
@@ -188,12 +191,12 @@ esp_err_t hornett_mesh_send_to_device(const uint8_t* mac_addr,
     
     esp_err_t err = esp_mesh_send(&dest_addr, &mesh_data, MESH_DATA_P2P, NULL, 0);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to send data to " MACSTR ": %s", 
+        ESP_LOGE(TAG, "Failed to send data to %02x:%02x:%02x:%02x:%02x:%02x: %s", 
                 MAC2STR(mac_addr), esp_err_to_name(err));
         return err;
     }
     
-    ESP_LOGD(TAG, "Sent %d bytes to " MACSTR, data_len, MAC2STR(mac_addr));
+    ESP_LOGD(TAG, "Sent %d bytes to %02x:%02x:%02x:%02x:%02x:%02x", data_len, MAC2STR(mac_addr));
     return ESP_OK;
 }
 
