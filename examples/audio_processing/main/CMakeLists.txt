@@ -1,0 +1,17 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "audio_processor.c"
+        "codec_manager.c"
+        "tlv320_driver.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        driver
+        esp_wifi
+        nvs_flash
+        esp_event
+        esp_timer
+        freertos
+        log
+)
