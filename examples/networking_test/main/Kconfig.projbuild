@@ -1,6 +1,15 @@
 menu "Hornett Network Test Configuration"
 
-    # Configuration options for network testing
-    # Currently supports ESP32 Feather V2 devices
+    config DEVICE_ESP32_S3_128
+        bool "Build for ESP32-S3-1.28 Round LCD Display"
+        default n
+        help
+            Select this option when building for ESP32-S3-1.28 device.
+            Leave unselected for ESP32 Feather V2 devices.
+            
+            This affects:
+            - Device naming and identification
+            - LED and button pin assignments
+            - Display configuration (if used)
 
 endmenu

@@ -16,7 +16,7 @@ Test the core mesh networking functionality using ESP32 Feather hardware. This v
 cd examples/networking_test
 
 # Ensure ESP-IDF is active
-source $HOME/esp-idf/export.sh
+source ~/projects/personal/esp-idf/export.sh
 # Build and flash
 idf.py build
 idf.py -p PORT flash monitor

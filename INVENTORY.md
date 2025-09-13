@@ -15,8 +15,8 @@ This is a list of current major inventory.
 
 ## Existing Inventory (Available but not recommended for Hornettcom)
 
-	
 - Adafruit ESP32 Feather V2 WCH9102
+- ESP32-S3-1.28 - Development board 1.28inch Round Touch LCD Display Screen
 - Digispark Digistump rev2
 - NodeMCU ESP8266 0.96" OLED Module v2.1.0
 - D1 Mini ESP-12F ESP8266 Development Board Support OTA Launch Wifi Development Board for Arduino Compatible with WeMos

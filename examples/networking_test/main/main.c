@@ -1,9 +1,10 @@
 /**
  * @file main.c
- * @brief Hornettcom networking stack test using ESP32 Feather hardware
+ * @brief Hornettcom networking stack test using ESP32 hardware
  * 
  * Tests mesh networking and device discovery using:
  * - ESP32 Feather V2 devices
+ * - ESP32-S3-1.28 Round LCD Display devices
  * 
  * No audio hardware required - focuses on mesh communication validation.
  */
@@ -24,11 +25,18 @@
 
 static const char *TAG = "HORNETT_NET_TEST";
 
-// Device identification for ESP32 Feather V2
-#define DEVICE_NAME "Feather-Test"  
-#define DEVICE_TYPE "ESP32-Feather-V2"
-#define LED_PIN 13         // Built-in LED on Feather
-#define BUTTON_PIN 38      // Boot button on Feather V2
+// Device identification based on configuration
+#ifdef CONFIG_DEVICE_ESP32_S3_128
+    #define DEVICE_NAME "ESP32S3-128-Test"
+    #define DEVICE_TYPE "ESP32-S3-1.28-LCD"
+    #define LED_PIN 21         // Common LED pin on ESP32-S3 dev boards
+    #define BUTTON_PIN 0       // Boot button (GPIO0)
+#else
+    #define DEVICE_NAME "Feather-Test"  
+    #define DEVICE_TYPE "ESP32-Feather-V2"
+    #define LED_PIN 13         // Built-in LED on Feather
+    #define BUTTON_PIN 38      // Boot button on Feather V2
+#endif
 
 #define MESH_ID_SIZE 6
 #define MESH_CHANNEL 6
