@@ -46,7 +46,7 @@ source ~/projects/personal/esp-idf/export.sh
 
 # Build and flash (replace YOUR_PORT)
 idf.py build
-idf.py -p YOUR_PORT flash monitor
+idf.py -p /dev/tty.usbserial-59690894371 flash monitor
 ```
 
 ### For ESP32-S3-1.28 Round LCD
@@ -55,13 +55,10 @@ cd examples/networking_test
 source ~/projects/personal/esp-idf/export.sh
 
 # Configure for ESP32-S3-1.28
-idf.py menuconfig
-# Navigate to: "Hornett Network Test Configuration"
-# Enable: "Build for ESP32-S3-1.28 Round LCD Display"
 
 # Build and flash (replace YOUR_PORT)
-idf.py build
-idf.py -p YOUR_PORT flash monitor
+idf.py build -D CONFIG_DEVICE_ESP32_S3_128=y
+idf.py -p /dev/tty.usbmodem574C0331531 flash monitor
 ```
 
 ### Troubleshooting Flash Issues

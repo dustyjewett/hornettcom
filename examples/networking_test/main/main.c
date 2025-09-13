@@ -31,8 +31,18 @@ static const char *TAG = "HORNETT_NET_TEST";
     #define DEVICE_TYPE "ESP32-S3-1.28-LCD"
     #define LED_PIN 21         // Common LED pin on ESP32-S3 dev boards
     #define BUTTON_PIN 0       // Boot button (GPIO0)
+#elif CONFIG_DEVICE_ESP32_C3_2424S012
+    #define DEVICE_NAME "ESP32C3-2424S012-Test"
+    #define DEVICE_TYPE "ESP32-C3-2424S012-LCD"
+    #define LED_PIN 8          // GPIO8 commonly used for LED on ESP32-C3
+    #define BUTTON_PIN 9       // GPIO9 commonly used for button on ESP32-C3
+#elif CONFIG_DEVICE_WAVESHARE_ESP32_S3_MINI
+    #define DEVICE_NAME "Waveshare-S3-Mini-Test"
+    #define DEVICE_TYPE "Waveshare-ESP32-S3-Mini"
+    #define LED_PIN 2          // GPIO2 commonly used for LED on ESP32-S3 Mini boards
+    #define BUTTON_PIN 0       // Boot button (GPIO0) - standard on ESP32-S3
 #else
-    #define DEVICE_NAME "Feather-Test"  
+    #define DEVICE_NAME "Feather-Test"
     #define DEVICE_TYPE "ESP32-Feather-V2"
     #define LED_PIN 13         // Built-in LED on Feather
     #define BUTTON_PIN 38      // Boot button on Feather V2

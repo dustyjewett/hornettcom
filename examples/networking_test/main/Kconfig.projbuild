@@ -6,10 +6,34 @@ menu "Hornett Network Test Configuration"
         help
             Select this option when building for ESP32-S3-1.28 device.
             Leave unselected for ESP32 Feather V2 devices.
-            
+
             This affects:
             - Device naming and identification
             - LED and button pin assignments
             - Display configuration (if used)
+
+    config DEVICE_ESP32_C3_2424S012
+        bool "Build for ESP32-C3-2424S012 Round LCD Display"
+        default n
+        help
+            Select this option when building for ESP32-C3-2424S012 device.
+            This is a 1.28 inch round LCD display with ESP32-C3 chip.
+
+            This affects:
+            - Device naming and identification
+            - LED and button pin assignments
+            - Display configuration (if used)
+
+    config DEVICE_WAVESHARE_ESP32_S3_MINI
+        bool "Build for Waveshare ESP32-S3 Mini Development Board"
+        default n
+        help
+            Select this option when building for Waveshare ESP32-S3 Mini Board.
+            Based on ESP32-S3FH4R2 with standard development board layout.
+
+            This affects:
+            - Device naming and identification
+            - LED and button pin assignments
+            - Standard ESP32-S3 Mini pinout
 
 endmenu
