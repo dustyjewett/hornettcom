@@ -9,6 +9,7 @@
  * No audio hardware required - focuses on mesh communication validation.
  */
 
+#include <string.h>
 #include "esp_log.h"
 #include "esp_wifi.h"
 #include "esp_mesh.h"
@@ -76,25 +77,8 @@ typedef struct {
     uint8_t payload[];
 } __attribute__((packed)) net_test_message_t;
 
-// Mesh configuration for testing
-static mesh_cfg_t mesh_cfg = {
-    .channel = MESH_CHANNEL,
-    .allow_channel_switch = true,
-    .mesh_id = {
-        .addr = { 0x48, 0x4F, 0x52, 0x4E, 0x45, 0x54 } // "HORNET"
-    },
-    .router = {
-        .ssid = "",
-        .password = "",
-        .allow_router_switch = false,
-    },
-    .mesh_ap = {
-        .password = "",
-        .max_connection = 6,
-        .nonmesh_max_connection = 0,
-    },
-    .crypto_funcs = &g_wifi_default_mesh_crypto_funcs,
-};
+// Mesh configuration - will be initialized in app_main()
+static mesh_cfg_t mesh_cfg;
 
 static EventGroupHandle_t mesh_event_group;
 static const int MESH_CONNECTED_BIT = BIT0;
@@ -438,6 +422,44 @@ static void button_monitor_task(void *pvParameters)
     }
 }
 
+static void status_monitor_task(void *pvParameters)
+{
+    ESP_LOGI(TAG, "📊 Status monitor task started");
+    TickType_t last_status_time = 0;
+
+    while (1) {
+        TickType_t current_time = xTaskGetTickCount();
+
+        // Report status every 15 seconds
+        if (current_time - last_status_time >= pdMS_TO_TICKS(15000)) {
+            // Get mesh status using available ESP-IDF functions
+            bool is_root = esp_mesh_is_root();
+            uint8_t layer = esp_mesh_get_layer();
+
+            // Check event group for connection status
+            EventBits_t mesh_bits = xEventGroupGetBits(mesh_event_group);
+            bool is_connected = (mesh_bits & MESH_CONNECTED_BIT) != 0;
+
+            ESP_LOGI(TAG, "📊 Status: Connected=%s, Root=%s, Layer=%d",
+                     is_connected ? "YES" : "NO",
+                     is_root ? "YES" : "NO",
+                     layer);
+
+            // Get device count
+            size_t device_count = hornett_mesh_get_device_count();
+            ESP_LOGI(TAG, "📊 Discovered devices: %d", device_count);
+
+            // Get mesh statistics
+            ESP_LOGI(TAG, "📊 Messages - Sent: %lu, Received: %lu",
+                     messages_sent, messages_received);
+
+            last_status_time = current_time;
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+
 void app_main(void)
 {
     ESP_LOGI(TAG, "🚀 Hornettcom Network Stack Test");
@@ -488,39 +510,47 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_mesh_fix_root(false));
     ESP_ERROR_CHECK(esp_mesh_set_self_organized(true, false));
 
-    // Configure mesh for standalone operation first
+    // Configure mesh for standalone operation
     ESP_LOGI(TAG, "🔧 Configuring mesh for standalone operation...");
 
-    // Try mesh config, and only proceed if successful
+    // Initialize mesh configuration using ESP-IDF pattern
+    mesh_cfg = (mesh_cfg_t)MESH_INIT_CONFIG_DEFAULT();
+
+    // Set mesh network ID
+    mesh_cfg.mesh_id.addr[0] = 0x48; // 'H'
+    mesh_cfg.mesh_id.addr[1] = 0x4F; // 'O'
+    mesh_cfg.mesh_id.addr[2] = 0x52; // 'R'
+    mesh_cfg.mesh_id.addr[3] = 0x4E; // 'N'
+    mesh_cfg.mesh_id.addr[4] = 0x45; // 'E'
+    mesh_cfg.mesh_id.addr[5] = 0x54; // 'T'
+
+    // Configure channel
+    mesh_cfg.channel = MESH_CHANNEL;
+    mesh_cfg.allow_channel_switch = true;
+
+    // Configure router settings (required even for standalone mesh in ESP-IDF v5.5.1)
+    const char* mesh_router_ssid = "HORNETT_MESH";
+    mesh_cfg.router.ssid_len = strlen(mesh_router_ssid);
+    memcpy((uint8_t *) &mesh_cfg.router.ssid, mesh_router_ssid, mesh_cfg.router.ssid_len);
+    mesh_cfg.router.password[0] = '\0'; // Empty password
+    mesh_cfg.router.allow_router_switch = false;
+
+    // Configure mesh AP settings
+    mesh_cfg.mesh_ap.password[0] = '\0'; // Empty password
+    mesh_cfg.mesh_ap.max_connection = 6;
+    mesh_cfg.mesh_ap.nonmesh_max_connection = 0;
+
+    // Set mesh configuration
     esp_err_t mesh_config_err = esp_mesh_set_config(&mesh_cfg);
     if (mesh_config_err != ESP_OK) {
-        ESP_LOGW(TAG, "⚠️  Mesh config failed (0x%x), trying alternate configuration", mesh_config_err);
-
-        // Try with minimal mesh configuration for standalone mode
-        mesh_cfg_t minimal_cfg = {
-            .channel = MESH_CHANNEL,
-            .allow_channel_switch = true,
-            .mesh_id = {
-                .addr = { 0x48, 0x4F, 0x52, 0x4E, 0x45, 0x54 } // "HORNET"
-            },
-            .mesh_ap = {
-                .password = "",
-                .max_connection = 6,
-                .nonmesh_max_connection = 0,
-            },
-            .crypto_funcs = &g_wifi_default_mesh_crypto_funcs,
-        };
-
-        mesh_config_err = esp_mesh_set_config(&minimal_cfg);
-        if (mesh_config_err != ESP_OK) {
-            ESP_LOGW(TAG, "⚠️  Minimal mesh config also failed (0x%x), skipping mesh startup", mesh_config_err);
-            ESP_LOGI(TAG, "📶 Running in WiFi-only mode for basic connectivity testing");
-        } else {
-            ESP_LOGI(TAG, "✅ Minimal mesh configuration successful");
-        }
+        ESP_LOGW(TAG, "⚠️  Mesh config failed (0x%x), running in WiFi-only mode", mesh_config_err);
+        ESP_LOGI(TAG, "📶 WiFi networking available for basic connectivity");
     } else {
         ESP_LOGI(TAG, "✅ Mesh configuration successful");
+    }
 
+    // Start mesh if any configuration succeeded
+    if (mesh_config_err == ESP_OK) {
         // Initialize mesh discovery
         ESP_ERROR_CHECK(hornett_mesh_discovery_init(device_discovered_callback));
         ESP_ERROR_CHECK(hornett_mesh_start_discovery());
@@ -532,6 +562,7 @@ void app_main(void)
         ESP_LOGI(TAG, "🚀 Starting mesh network...");
         ESP_ERROR_CHECK(esp_mesh_start());
         ESP_LOGI(TAG, "✅ Mesh network started successfully");
+
         // Create mesh tasks only if mesh is configured
         xTaskCreate(mesh_receive_task, "mesh_receive", 4096, NULL, 5, NULL);
         xTaskCreate(network_test_task, "network_test", 4096, NULL, 4, NULL);
@@ -543,8 +574,9 @@ void app_main(void)
         ESP_LOGI(TAG, "   - 1 blink: Message sent/received");
     }
 
-    // Always create button monitor task
+    // Always create button monitor task and status task
     xTaskCreate(button_monitor_task, "button_monitor", 2048, NULL, 3, NULL);
+    xTaskCreate(status_monitor_task, "status_monitor", 2048, NULL, 2, NULL);
 
     ESP_LOGI(TAG, "✅ Network test started successfully");
     if (mesh_config_err != ESP_OK) {

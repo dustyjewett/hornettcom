@@ -23,6 +23,37 @@ ALWAYS maintain PROJECT_PLAN.md as the central planning document:
 - Maintain compatibility with standard TRRS headphone connections
 - Document all technical decisions and trade-offs in PROJECT_PLAN.md
 
+## Problem-Solving Approach
+
+**CRITICAL: When encountering technical errors or issues:**
+
+1. **Research BEFORE Fixing**: Always search external resources (WebSearch, WebFetch) for the specific error message, API, or technology BEFORE attempting fixes
+2. **Understand Root Cause**: Don't make incremental guesses - find the actual cause through documentation, examples, or community resources
+3. **Avoid Fix-Retry Cycles**: If the first 1-2 attempts don't work, STOP and research immediately
+4. **Use Official Sources**: Priority order for research:
+   - Official framework documentation (ESP-IDF docs, API references)
+   - Official examples and sample code
+   - GitHub issues in the official repository
+   - Stack Overflow for common patterns
+
+**Example of WRONG approach:**
+- Error: "ESP_ERR_MESH_ARGUMENT (0x4008)"
+- Response: Try different config values, guess at solutions
+- Result: Multiple failed attempts, wasted time
+
+**Example of CORRECT approach:**
+- Error: "ESP_ERR_MESH_ARGUMENT (0x4008)"
+- Response: Immediately search "ESP-IDF v5.5.1 ESP_ERR_MESH_ARGUMENT mesh configuration"
+- Find: Official docs showing proper MESH_INIT_CONFIG_DEFAULT() pattern
+- Result: Fix works on first try
+
+**When to research external resources:**
+- Any framework/library error code or message
+- Version-specific compatibility issues (e.g., ESP-IDF v5.5.1 vs v5.1)
+- Configuration patterns for complex systems (mesh, WiFi, etc.)
+- Build failures with unclear messages
+- Hardware-specific setup requirements
+
 ## ESP-IDF Environment
 
 ESP-IDF is installed at `~/projects/personal/esp-idf/`
