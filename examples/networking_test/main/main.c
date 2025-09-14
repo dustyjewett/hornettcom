@@ -83,7 +83,11 @@ static mesh_cfg_t mesh_cfg = {
     .mesh_id = {
         .addr = { 0x48, 0x4F, 0x52, 0x4E, 0x45, 0x54 } // "HORNET"
     },
-    .router = {{0}},
+    .router = {
+        .ssid = "",
+        .password = "",
+        .allow_router_switch = false,
+    },
     .mesh_ap = {
         .password = "",
         .max_connection = 6,
@@ -483,28 +487,70 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_mesh_set_vote_percentage(1));
     ESP_ERROR_CHECK(esp_mesh_fix_root(false));
     ESP_ERROR_CHECK(esp_mesh_set_self_organized(true, false));
-    ESP_ERROR_CHECK(esp_mesh_set_config(&mesh_cfg));
-    
-    // Initialize mesh discovery
-    ESP_ERROR_CHECK(hornett_mesh_discovery_init(device_discovered_callback));
-    ESP_ERROR_CHECK(hornett_mesh_start_discovery());
-    
-    // Create event group
-    mesh_event_group = xEventGroupCreate();
-    
-    // Start mesh
-    ESP_ERROR_CHECK(esp_mesh_start());
-    
-    // Create tasks
-    xTaskCreate(mesh_receive_task, "mesh_receive", 4096, NULL, 5, NULL);
-    xTaskCreate(network_test_task, "network_test", 4096, NULL, 4, NULL);
+
+    // Configure mesh for standalone operation first
+    ESP_LOGI(TAG, "🔧 Configuring mesh for standalone operation...");
+
+    // Try mesh config, and only proceed if successful
+    esp_err_t mesh_config_err = esp_mesh_set_config(&mesh_cfg);
+    if (mesh_config_err != ESP_OK) {
+        ESP_LOGW(TAG, "⚠️  Mesh config failed (0x%x), trying alternate configuration", mesh_config_err);
+
+        // Try with minimal mesh configuration for standalone mode
+        mesh_cfg_t minimal_cfg = {
+            .channel = MESH_CHANNEL,
+            .allow_channel_switch = true,
+            .mesh_id = {
+                .addr = { 0x48, 0x4F, 0x52, 0x4E, 0x45, 0x54 } // "HORNET"
+            },
+            .mesh_ap = {
+                .password = "",
+                .max_connection = 6,
+                .nonmesh_max_connection = 0,
+            },
+            .crypto_funcs = &g_wifi_default_mesh_crypto_funcs,
+        };
+
+        mesh_config_err = esp_mesh_set_config(&minimal_cfg);
+        if (mesh_config_err != ESP_OK) {
+            ESP_LOGW(TAG, "⚠️  Minimal mesh config also failed (0x%x), skipping mesh startup", mesh_config_err);
+            ESP_LOGI(TAG, "📶 Running in WiFi-only mode for basic connectivity testing");
+        } else {
+            ESP_LOGI(TAG, "✅ Minimal mesh configuration successful");
+        }
+    } else {
+        ESP_LOGI(TAG, "✅ Mesh configuration successful");
+
+        // Initialize mesh discovery
+        ESP_ERROR_CHECK(hornett_mesh_discovery_init(device_discovered_callback));
+        ESP_ERROR_CHECK(hornett_mesh_start_discovery());
+
+        // Create event group
+        mesh_event_group = xEventGroupCreate();
+
+        // Start mesh
+        ESP_LOGI(TAG, "🚀 Starting mesh network...");
+        ESP_ERROR_CHECK(esp_mesh_start());
+        ESP_LOGI(TAG, "✅ Mesh network started successfully");
+        // Create mesh tasks only if mesh is configured
+        xTaskCreate(mesh_receive_task, "mesh_receive", 4096, NULL, 5, NULL);
+        xTaskCreate(network_test_task, "network_test", 4096, NULL, 4, NULL);
+
+        ESP_LOGI(TAG, "💡 Watch LED for visual feedback:");
+        ESP_LOGI(TAG, "   - 3 blinks: Mesh started");
+        ESP_LOGI(TAG, "   - 5 blinks: Connected to mesh");
+        ESP_LOGI(TAG, "   - 2 blinks: Device discovered");
+        ESP_LOGI(TAG, "   - 1 blink: Message sent/received");
+    }
+
+    // Always create button monitor task
     xTaskCreate(button_monitor_task, "button_monitor", 2048, NULL, 3, NULL);
-    
+
     ESP_LOGI(TAG, "✅ Network test started successfully");
-    ESP_LOGI(TAG, "💡 Press boot button for immediate network test");
-    ESP_LOGI(TAG, "💡 Watch LED for visual feedback:");
-    ESP_LOGI(TAG, "   - 3 blinks: Mesh started");
-    ESP_LOGI(TAG, "   - 5 blinks: Connected to mesh");  
-    ESP_LOGI(TAG, "   - 2 blinks: Device discovered");
-    ESP_LOGI(TAG, "   - 1 blink: Message sent/received");
+    if (mesh_config_err != ESP_OK) {
+        ESP_LOGI(TAG, "📶 WiFi is running - devices can still be detected via WiFi scan");
+        ESP_LOGI(TAG, "💡 Press boot button to test WiFi connectivity");
+    } else {
+        ESP_LOGI(TAG, "💡 Press boot button for immediate network test");
+    }
 }
