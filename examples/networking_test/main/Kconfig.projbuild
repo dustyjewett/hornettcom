@@ -48,4 +48,17 @@ menu "Hornett Network Test Configuration"
             - LED and button pin assignments
             - Compact form factor optimized pinout
 
+    config MESH_FIXED_ROOT
+        bool "Make this device a fixed mesh root"
+        default n
+        help
+            Select this option to designate this specific device as the permanent
+            mesh root node. This device will always act as the mesh coordinator
+            when present.
+
+            Use this for your spouse's device that should always be the mesh leader.
+            Other devices will connect to this one when it's available.
+
+            When disabled, the device will participate in automatic root election.
+
 endmenu

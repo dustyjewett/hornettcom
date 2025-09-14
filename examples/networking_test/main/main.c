@@ -507,8 +507,17 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_mesh_init());
     ESP_ERROR_CHECK(esp_mesh_set_max_layer(6));
     ESP_ERROR_CHECK(esp_mesh_set_vote_percentage(1));
+
+    // Configure fixed root or automatic election
+#ifdef CONFIG_MESH_FIXED_ROOT
+    ESP_LOGI(TAG, "👑 Configuring as FIXED ROOT - this device will always be mesh leader");
+    ESP_ERROR_CHECK(esp_mesh_fix_root(true));
+    ESP_ERROR_CHECK(esp_mesh_set_self_organized(false, false)); // Disable self-organization for fixed root
+#else
+    ESP_LOGI(TAG, "🗳️  Configuring for AUTOMATIC ROOT ELECTION - will join existing mesh");
     ESP_ERROR_CHECK(esp_mesh_fix_root(false));
-    ESP_ERROR_CHECK(esp_mesh_set_self_organized(true, false));
+    ESP_ERROR_CHECK(esp_mesh_set_self_organized(true, false)); // Enable self-organization for child nodes
+#endif
 
     // Configure mesh for standalone operation
     ESP_LOGI(TAG, "🔧 Configuring mesh for standalone operation...");
