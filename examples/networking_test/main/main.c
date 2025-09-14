@@ -511,7 +511,8 @@ void app_main(void)
     // Configure fixed root or automatic election
 #ifdef CONFIG_MESH_FIXED_ROOT
     ESP_LOGI(TAG, "👑 Configuring as FIXED ROOT - this device will always be mesh leader");
-    ESP_ERROR_CHECK(esp_mesh_fix_root(true));
+    ESP_ERROR_CHECK(esp_mesh_set_type(MESH_ROOT)); // Set as permanent root node
+    ESP_ERROR_CHECK(esp_mesh_fix_root(true)); // Prevent root switching
     ESP_ERROR_CHECK(esp_mesh_set_self_organized(false, false)); // Disable self-organization for fixed root
 #else
     ESP_LOGI(TAG, "🗳️  Configuring for AUTOMATIC ROOT ELECTION - will join existing mesh");
@@ -537,12 +538,21 @@ void app_main(void)
     mesh_cfg.channel = MESH_CHANNEL;
     mesh_cfg.allow_channel_switch = true;
 
-    // Configure router settings (required even for standalone mesh in ESP-IDF v5.5.1)
+    // Configure router settings based on device type
+#ifdef CONFIG_MESH_FIXED_ROOT
+    // Fixed root: minimal router config for standalone operation
+    ESP_LOGI(TAG, "🔧 Fixed root: clearing router config for standalone mesh");
+    memset(&mesh_cfg.router, 0, sizeof(mesh_cfg.router)); // Clear router config
+    mesh_cfg.router.allow_router_switch = false;
+#else
+    // Child nodes: configure to find mesh network
+    ESP_LOGI(TAG, "🔧 Child node: configuring to find HORNETT_MESH");
     const char* mesh_router_ssid = "HORNETT_MESH";
     mesh_cfg.router.ssid_len = strlen(mesh_router_ssid);
     memcpy((uint8_t *) &mesh_cfg.router.ssid, mesh_router_ssid, mesh_cfg.router.ssid_len);
     mesh_cfg.router.password[0] = '\0'; // Empty password
     mesh_cfg.router.allow_router_switch = false;
+#endif
 
     // Configure mesh AP settings
     mesh_cfg.mesh_ap.password[0] = '\0'; // Empty password
