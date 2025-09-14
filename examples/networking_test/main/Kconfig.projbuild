@@ -36,4 +36,16 @@ menu "Hornett Network Test Configuration"
             - LED and button pin assignments
             - Standard ESP32-S3 Mini pinout
 
+    config DEVICE_ESP32_S3_ZERO
+        bool "Build for ESP32-S3-Zero Development Board"
+        default n
+        help
+            Select this option when building for ESP32-S3-Zero device.
+            Ultra-compact ESP32-S3 development board with minimal footprint.
+
+            This affects:
+            - Device naming and identification
+            - LED and button pin assignments
+            - Compact form factor optimized pinout
+
 endmenu

@@ -41,6 +41,11 @@ static const char *TAG = "HORNETT_NET_TEST";
     #define DEVICE_TYPE "Waveshare-ESP32-S3-Mini"
     #define LED_PIN 2          // GPIO2 commonly used for LED on ESP32-S3 Mini boards
     #define BUTTON_PIN 0       // Boot button (GPIO0) - standard on ESP32-S3
+#elif CONFIG_DEVICE_ESP32_S3_ZERO
+    #define DEVICE_NAME "ESP32S3-Zero-Test"
+    #define DEVICE_TYPE "ESP32-S3-Zero"
+    #define LED_PIN 21         // GPIO21 commonly used for LED on ESP32-S3-Zero
+    #define BUTTON_PIN 0       // Boot button (GPIO0) - standard on ESP32-S3
 #else
     #define DEVICE_NAME "Feather-Test"
     #define DEVICE_TYPE "ESP32-Feather-V2"
@@ -78,11 +83,7 @@ static mesh_cfg_t mesh_cfg = {
     .mesh_id = {
         .addr = { 0x48, 0x4F, 0x52, 0x4E, 0x45, 0x54 } // "HORNET"
     },
-    .router = {
-        .ssid = "",
-        .password = "",
-        .allow_router_switch = true,
-    },
+    .router = {{0}},
     .mesh_ap = {
         .password = "",
         .max_connection = 6,
@@ -478,11 +479,11 @@ void app_main(void)
     
     // Initialize mesh
     ESP_ERROR_CHECK(esp_mesh_init());
-    ESP_ERROR_CHECK(esp_mesh_set_config(&mesh_cfg));
     ESP_ERROR_CHECK(esp_mesh_set_max_layer(6));
     ESP_ERROR_CHECK(esp_mesh_set_vote_percentage(1));
     ESP_ERROR_CHECK(esp_mesh_fix_root(false));
     ESP_ERROR_CHECK(esp_mesh_set_self_organized(true, false));
+    ESP_ERROR_CHECK(esp_mesh_set_config(&mesh_cfg));
     
     // Initialize mesh discovery
     ESP_ERROR_CHECK(hornett_mesh_discovery_init(device_discovered_callback));

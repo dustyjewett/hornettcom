@@ -23,6 +23,11 @@ ALWAYS maintain PROJECT_PLAN.md as the central planning document:
 - Maintain compatibility with standard TRRS headphone connections
 - Document all technical decisions and trade-offs in PROJECT_PLAN.md
 
+## ESP-IDF Environment
+
+ESP-IDF is installed at `~/projects/personal/esp-idf/`
+To set up the environment, use: `source ~/projects/personal/esp-idf/export.sh`
+
 ## Git Commit Guidelines
 
 ALWAYS commit code changes frequently and consistently:
