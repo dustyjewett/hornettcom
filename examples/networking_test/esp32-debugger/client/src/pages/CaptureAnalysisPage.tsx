@@ -12,6 +12,15 @@ interface DeviceIssue {
   count: number;
 }
 
+interface LogEntry {
+  timestamp: string;
+  device: string;
+  line: string;
+  level: string;
+  tag: string;
+  message: string;
+}
+
 interface AnalysisResult {
   captureId: string;
   totalEntries: number;
@@ -33,6 +42,7 @@ interface AnalysisResult {
     layer: number;
   }>;
   issues: DeviceIssue[];
+  errorEntries: LogEntry[];
   networkStatus: {
     totalEvents: number;
     connectionEvents: number;
@@ -244,6 +254,37 @@ const CaptureAnalysisPage = () => {
                   <div className="text-xs text-slate-600">
                     First: {new Date(issue.firstOccurrence).toLocaleString()} |
                     Last: {new Date(issue.lastOccurrence).toLocaleString()}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Error Entries */}
+        {analysis.errorEntries && analysis.errorEntries.length > 0 && (
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+              <XCircle className="w-5 h-5 mr-2 text-red-600" />
+              Error Log Entries ({analysis.errorEntries.length})
+            </h3>
+            <div className="space-y-2 max-h-96 overflow-y-auto">
+              {analysis.errorEntries.map((entry, index) => (
+                <div key={index} className="bg-red-50 border border-red-200 rounded-lg p-3">
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-xs px-2 py-1 bg-red-600 text-white rounded">
+                        {entry.level}
+                      </span>
+                      <span className="text-sm font-medium text-red-800">{entry.device}</span>
+                      <span className="text-xs text-red-600">{entry.tag}</span>
+                    </div>
+                    <span className="text-xs text-red-600">
+                      {new Date(entry.timestamp).toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="text-sm text-red-700 font-mono bg-red-100 p-2 rounded border">
+                    {entry.message}
                   </div>
                 </div>
               ))}

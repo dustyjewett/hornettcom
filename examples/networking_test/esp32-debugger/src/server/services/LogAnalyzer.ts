@@ -14,6 +14,7 @@ export class LogAnalyzer {
     }
 
     const logEntries = this.fileManager.getCaptureLogEntries(captureId);
+    const errorEntries = this.extractErrorEntries(logEntries);
 
     const analysis: AnalysisResult = {
       captureId,
@@ -21,6 +22,7 @@ export class LogAnalyzer {
       timespan: this.calculateTimespan(logEntries),
       devices: this.analyzeDevices(logEntries),
       issues: this.detectIssues(logEntries),
+      errorEntries,
       networkStatus: this.analyzeNetworkStatus(logEntries),
       meshHealth: this.analyzeMeshHealth(logEntries),
       summary: ''
@@ -67,9 +69,20 @@ export class LogAnalyzer {
       stats.totalLogs++;
       stats.lastSeen = entry.timestamp;
 
-      // Analyze log content
-      if (entry.level === 'E' || entry.message.includes('ERROR') || entry.message.includes('FAIL')) {
-        stats.errors++;
+      // Analyze log content for actual errors (not normal diagnostic messages)
+      if (entry.level === 'E' ||
+          (entry.message.includes('ERROR') && !entry.message.includes('[FAIL][1]root:')) ||
+          (entry.message.includes('FAIL') && !entry.message.includes('[FAIL][1]root:')) ||
+          entry.message.includes('ESP_ERR_') ||
+          entry.message.includes('abort()') ||
+          entry.message.includes('Panic') ||
+          entry.message.includes('LoadProhibited') ||
+          entry.message.includes('StoreProhibited') ||
+          entry.message.includes('InstrFetchProhibited')) {
+        // Exclude normal mesh diagnostic messages
+        if (!entry.message.includes('mesh: [FAIL][1]root:')) {
+          stats.errors++;
+        }
       }
 
       if (entry.message.includes('rst:') || entry.message.includes('boot:')) {
@@ -429,5 +442,24 @@ export class LogAnalyzer {
         }
       }
     }
+  }
+
+  private extractErrorEntries(logEntries: LogEntry[]): LogEntry[] {
+    return logEntries.filter(entry => {
+      // Same logic as the error counting but return the actual entries
+      if (entry.level === 'E' ||
+          (entry.message.includes('ERROR') && !entry.message.includes('[FAIL][1]root:')) ||
+          (entry.message.includes('FAIL') && !entry.message.includes('[FAIL][1]root:')) ||
+          entry.message.includes('ESP_ERR_') ||
+          entry.message.includes('abort()') ||
+          entry.message.includes('Panic') ||
+          entry.message.includes('LoadProhibited') ||
+          entry.message.includes('StoreProhibited') ||
+          entry.message.includes('InstrFetchProhibited')) {
+        // Exclude normal mesh diagnostic messages
+        return !entry.message.includes('mesh: [FAIL][1]root:');
+      }
+      return false;
+    }).slice(0, 100); // Limit to first 100 errors to avoid overwhelming the UI
   }
 }

@@ -66,6 +66,7 @@ export interface AnalysisResult {
     layer: number;
   }>;
   issues: DeviceIssue[];
+  errorEntries: LogEntry[];
   networkStatus: {
     totalEvents: number;
     connectionEvents: number;
