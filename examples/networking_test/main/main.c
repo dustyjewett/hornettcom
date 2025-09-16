@@ -505,21 +505,30 @@ static void mesh_receive_task(void *pvParameters)
         data.data = malloc(1456);
         if (!data.data) {
             ESP_LOGE(TAG, "Failed to allocate receive buffer");
-            vTaskDelay(pdMS_TO_TICKS(1000));
+            vTaskDelay(pdMS_TO_TICKS(100));  // Reduced from 1000ms
             continue;
         }
         
         data.size = 1456;
         
-        esp_err_t err = esp_mesh_recv(&from, &data, pdMS_TO_TICKS(1000), &flag, NULL, 0);
+        // Record processing start time for latency measurement
+        int64_t start_time = esp_timer_get_time();
+
+        esp_err_t err = esp_mesh_recv(&from, &data, pdMS_TO_TICKS(50), &flag, NULL, 0);  // Reduce timeout for responsiveness
         if (err == ESP_OK) {
             handle_network_message(&from, data.data, data.size);
+
+            // Log processing latency for analysis
+            int64_t processing_time = esp_timer_get_time() - start_time;
+            if (processing_time > 5000) { // Log if >5ms for performance monitoring
+                ESP_LOGI(TAG, "⏱️ Processing latency: %lldμs", processing_time);
+            }
         } else if (err != ESP_ERR_MESH_TIMEOUT) {
             ESP_LOGE(TAG, "Mesh receive error: %s", esp_err_to_name(err));
         }
         
         free(data.data);
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(1));  // Reduce delay for faster response (was 10ms)
     }
 }
 
@@ -774,9 +783,9 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_FLASH));
     ESP_ERROR_CHECK(esp_wifi_start());
     
-    // Initialize mesh
+    // Initialize mesh with low-latency configuration
     ESP_ERROR_CHECK(esp_mesh_init());
-    ESP_ERROR_CHECK(esp_mesh_set_max_layer(6));
+    ESP_ERROR_CHECK(esp_mesh_set_max_layer(3));       // Reduce layers for lower latency (was 6)
     ESP_ERROR_CHECK(esp_mesh_set_vote_percentage(1));
 
     // Configure device role based on MAC address
@@ -828,7 +837,7 @@ void app_main(void)
 
     // Configure mesh AP settings
     mesh_cfg.mesh_ap.password[0] = '\0'; // Empty password
-    mesh_cfg.mesh_ap.max_connection = 6;
+    mesh_cfg.mesh_ap.max_connection = 4;    // Reduce connections per node for lower latency (was 6)
     mesh_cfg.mesh_ap.nonmesh_max_connection = 0;
 
     // Set mesh configuration
@@ -854,9 +863,9 @@ void app_main(void)
         ESP_ERROR_CHECK(esp_mesh_start());
         ESP_LOGI(TAG, "✅ Mesh network started successfully");
 
-        // Create mesh tasks only if mesh is configured
-        xTaskCreate(mesh_receive_task, "mesh_receive", 4096, NULL, 5, NULL);
-        xTaskCreate(network_test_task, "network_test", 4096, NULL, 4, NULL);
+        // Create mesh tasks only if mesh is configured with high priorities for low latency
+        xTaskCreate(mesh_receive_task, "mesh_receive", 4096, NULL, 24, NULL);  // Higher than Wi-Fi driver (23)
+        xTaskCreate(network_test_task, "network_test", 4096, NULL, 21, NULL);  // High priority for real-time
 
         ESP_LOGI(TAG, "💡 Watch LED for visual feedback:");
         ESP_LOGI(TAG, "   - 3 blinks: Mesh started");

@@ -230,6 +230,62 @@ const CaptureAnalysisPage = () => {
           </div>
         </div>
 
+        {/* Latency Analysis */}
+        {analysis.latencyAnalysis.totalMeasurements > 0 && (
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+              <Clock className="w-5 h-5 mr-2 text-purple-600" />
+              Network Latency Analysis ({analysis.latencyAnalysis.totalMeasurements} measurements)
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="text-center">
+                <div className={`text-2xl font-bold ${analysis.latencyAnalysis.averageLatency > 50 ? 'text-red-600' : analysis.latencyAnalysis.averageLatency > 20 ? 'text-orange-600' : 'text-green-600'}`}>
+                  {analysis.latencyAnalysis.averageLatency}ms
+                </div>
+                <div className="text-sm text-slate-600">Average</div>
+              </div>
+              <div className="text-center">
+                <div className={`text-2xl font-bold ${analysis.latencyAnalysis.p95Latency > 150 ? 'text-red-600' : analysis.latencyAnalysis.p95Latency > 50 ? 'text-orange-600' : 'text-green-600'}`}>
+                  {analysis.latencyAnalysis.p95Latency}ms
+                </div>
+                <div className="text-sm text-slate-600">95th Percentile</div>
+              </div>
+              <div className="text-center">
+                <div className={`text-2xl font-bold ${analysis.latencyAnalysis.maxLatency > 300 ? 'text-red-600' : analysis.latencyAnalysis.maxLatency > 150 ? 'text-orange-600' : 'text-green-600'}`}>
+                  {analysis.latencyAnalysis.maxLatency}ms
+                </div>
+                <div className="text-sm text-slate-600">Maximum</div>
+              </div>
+              <div className="text-center">
+                <div className={`text-2xl font-bold ${analysis.latencyAnalysis.highLatencyEvents > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                  {analysis.latencyAnalysis.highLatencyEvents}
+                </div>
+                <div className="text-sm text-slate-600">High Latency (&gt;50ms)</div>
+              </div>
+            </div>
+
+            {/* Real-time Speech Quality Indicators */}
+            <div className="mt-6 p-4 rounded-lg bg-slate-50">
+              <h4 className="text-sm font-semibold text-slate-900 mb-2">Real-time Speech Quality Assessment:</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div className="flex items-center space-x-2">
+                  <div className={`w-3 h-3 rounded-full ${analysis.latencyAnalysis.averageLatency < 20 ? 'bg-green-500' : analysis.latencyAnalysis.averageLatency < 50 ? 'bg-yellow-500' : analysis.latencyAnalysis.averageLatency < 150 ? 'bg-orange-500' : 'bg-red-500'}`}></div>
+                  <span className="text-slate-700">
+                    {analysis.latencyAnalysis.averageLatency < 20 ? 'Excellent - Imperceptible delays' :
+                     analysis.latencyAnalysis.averageLatency < 50 ? 'Good - Barely noticeable' :
+                     analysis.latencyAnalysis.averageLatency < 150 ? 'Acceptable - Noticeable but usable' :
+                     analysis.latencyAnalysis.averageLatency < 300 ? 'Poor - Annoying delays' :
+                     'Unacceptable - Severely impacts conversation'}
+                  </span>
+                </div>
+                <div className="text-slate-600">
+                  {((analysis.latencyAnalysis.highLatencyEvents / analysis.latencyAnalysis.totalMeasurements) * 100).toFixed(1)}% of measurements had problematic latency
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Issues */}
         {analysis.issues.length > 0 && (
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
