@@ -313,15 +313,58 @@ export class LogAnalyzer {
       }
 
       for (const [deviceName, events] of deviceStaleEvents) {
-        issues.push({
-          device: deviceName,
-          type: 'communication_stagnation',
-          severity: 'high',
-          description: `Device started removing peers as stale (${events.length} removals). This indicates communication breakdown in the mesh network.`,
-          firstOccurrence: events[0].timestamp,
-          lastOccurrence: events[events.length - 1].timestamp,
-          count: events.length
-        });
+        // Measure impact duration and recovery
+        const firstEvent = new Date(events[0].timestamp);
+        const lastEvent = new Date(events[events.length - 1].timestamp);
+        const impactDurationMs = lastEvent.getTime() - firstEvent.getTime();
+
+        // Check if network recovered by looking for successful communications after the last stale removal
+        const recoveryEvents = logEntries.filter(log =>
+          log.device === deviceName &&
+          new Date(log.timestamp).getTime() > lastEvent.getTime() &&
+          (log.message.includes('Messages - Sent:') ||
+           log.message.includes('Running PING test with') ||
+           log.message.includes('PONG received'))
+        ).slice(0, 5); // Check next 5 relevant events
+
+        const hasRecovered = recoveryEvents.length > 0;
+        const recoveryTimeMs = hasRecovered ?
+          new Date(recoveryEvents[0].timestamp).getTime() - lastEvent.getTime() :
+          null;
+
+        // Determine severity based on impact duration and recovery for real-time speech
+        let severity: 'low' | 'medium' | 'high' | 'critical';
+        let description = `Device removed ${events.length} stale peer${events.length > 1 ? 's' : ''}`;
+
+        if (!hasRecovered) {
+          severity = 'critical';
+          description += `. Network did not recover - communication may be permanently impaired.`;
+        } else if (recoveryTimeMs! > 5000) {
+          severity = 'critical';
+          description += `. Recovery took ${Math.round(recoveryTimeMs! / 1000)}s - would cause significant speech interruption.`;
+        } else if (recoveryTimeMs! > 1000 || impactDurationMs > 1000) {
+          severity = 'high';
+          description += `. Recovery took ${Math.round(recoveryTimeMs! / 1000)}s - could cause brief speech hiccup.`;
+        } else if (recoveryTimeMs! > 100 || impactDurationMs > 100) {
+          severity = 'medium';
+          description += `. Recovery took ${recoveryTimeMs!}ms - minimal impact on speech quality.`;
+        } else {
+          severity = 'low';
+          description += `. Quick recovery (${recoveryTimeMs!}ms) - normal mesh network adjustment.`;
+        }
+
+        // Only report issues that could actually impact real-time speech (medium or higher)
+        if (severity !== 'low') {
+          issues.push({
+            device: deviceName,
+            type: 'communication_stagnation',
+            severity,
+            description,
+            firstOccurrence: events[0].timestamp,
+            lastOccurrence: events[events.length - 1].timestamp,
+            count: events.length
+          });
+        }
       }
     }
 
@@ -369,15 +412,38 @@ export class LogAnalyzer {
 
         // If we had a streak of 5+ consecutive zero-device pings after having devices
         if (hadDevices && zeroDeviceStreak >= 5 && degradationStart) {
-          issues.push({
-            device: deviceName,
-            type: 'mesh_discovery_failure',
-            severity: 'high',
-            description: `Device lost ability to discover other mesh devices. Started with active connections but degraded to 0 devices for ${zeroDeviceStreak} consecutive ping tests.`,
-            firstOccurrence: degradationStart.toISOString(),
-            lastOccurrence: history[history.length - 1].timestamp.toISOString(),
-            count: zeroDeviceStreak
-          });
+          const degradationDurationMs = history[history.length - 1].timestamp.getTime() - degradationStart.getTime();
+
+          // Determine severity based on how long the discovery failure lasted
+          let severity: 'low' | 'medium' | 'high' | 'critical';
+          let description = `Device lost mesh discovery capability for ${zeroDeviceStreak} consecutive ping tests`;
+
+          if (degradationDurationMs > 30000) { // >30 seconds
+            severity = 'critical';
+            description += ` over ${Math.round(degradationDurationMs / 1000)}s - would severely impact speech communication.`;
+          } else if (degradationDurationMs > 10000) { // >10 seconds
+            severity = 'high';
+            description += ` over ${Math.round(degradationDurationMs / 1000)}s - would cause noticeable speech interruptions.`;
+          } else if (degradationDurationMs > 2000) { // >2 seconds
+            severity = 'medium';
+            description += ` over ${Math.round(degradationDurationMs / 1000)}s - could affect speech quality.`;
+          } else {
+            severity = 'low';
+            description += ` briefly (${Math.round(degradationDurationMs / 1000)}s) - minor network adjustment.`;
+          }
+
+          // Only report issues that could impact real-time speech
+          if (severity !== 'low') {
+            issues.push({
+              device: deviceName,
+              type: 'mesh_discovery_failure',
+              severity,
+              description,
+              firstOccurrence: degradationStart.toISOString(),
+              lastOccurrence: history[history.length - 1].timestamp.toISOString(),
+              count: zeroDeviceStreak
+            });
+          }
         }
       }
     }
@@ -430,15 +496,38 @@ export class LogAnalyzer {
 
         if (stagnantCount >= 3 && stagnationStart) {
           const lastEntry = history[history.length - 1];
-          issues.push({
-            device: deviceName,
-            type: 'message_count_stagnation',
-            severity: 'medium',
-            description: `Message counters stopped incrementing at Sent: ${lastEntry.sent}, Received: ${lastEntry.received}. This suggests communication has ceased.`,
-            firstOccurrence: stagnationStart.toISOString(),
-            lastOccurrence: lastEntry.timestamp.toISOString(),
-            count: stagnantCount
-          });
+          const stagnationDurationMs = lastEntry.timestamp.getTime() - stagnationStart.getTime();
+
+          // Determine severity based on how long communication has been stagnant
+          let severity: 'low' | 'medium' | 'high' | 'critical';
+          let description = `Message counters stopped incrementing (Sent: ${lastEntry.sent}, Received: ${lastEntry.received})`;
+
+          if (stagnationDurationMs > 60000) { // >1 minute
+            severity = 'critical';
+            description += ` for ${Math.round(stagnationDurationMs / 1000)}s - communication appears completely broken.`;
+          } else if (stagnationDurationMs > 20000) { // >20 seconds
+            severity = 'high';
+            description += ` for ${Math.round(stagnationDurationMs / 1000)}s - would severely impact speech communication.`;
+          } else if (stagnationDurationMs > 5000) { // >5 seconds
+            severity = 'medium';
+            description += ` for ${Math.round(stagnationDurationMs / 1000)}s - could cause speech interruptions.`;
+          } else {
+            severity = 'low';
+            description += ` briefly (${Math.round(stagnationDurationMs / 1000)}s) - temporary communication pause.`;
+          }
+
+          // Only report issues that could impact real-time speech
+          if (severity !== 'low') {
+            issues.push({
+              device: deviceName,
+              type: 'message_count_stagnation',
+              severity,
+              description,
+              firstOccurrence: stagnationStart.toISOString(),
+              lastOccurrence: lastEntry.timestamp.toISOString(),
+              count: stagnantCount
+            });
+          }
         }
       }
     }
