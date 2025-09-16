@@ -79,5 +79,13 @@ export interface AnalysisResult {
     healthScore: number;
     isHealthy: boolean;
   };
+  latencyAnalysis: {
+    averageLatency: number;
+    minLatency: number;
+    maxLatency: number;
+    p95Latency: number;
+    highLatencyEvents: number;
+    totalMeasurements: number;
+  };
   summary: string;
 }

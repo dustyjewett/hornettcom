@@ -26,6 +26,7 @@ export class LogAnalyzer {
       errorEntries,
       networkStatus: this.analyzeNetworkStatus(logEntries),
       meshHealth: this.analyzeMeshHealth(logEntries, issues),
+      latencyAnalysis: this.analyzeLatency(logEntries),
       summary: ''
     };
 
@@ -216,6 +217,9 @@ export class LogAnalyzer {
     // Detect ping/pong communication stagnation
     this.detectCommunicationStagnation(logEntries, issues);
 
+    // Detect latency issues
+    this.detectLatencyIssues(logEntries, issues);
+
     return issues.sort((a, b) => {
       const severityOrder = { critical: 3, high: 2, medium: 1, low: 0 };
       return severityOrder[b.severity] - severityOrder[a.severity];
@@ -283,6 +287,58 @@ export class LogAnalyzer {
       rootDevices,
       healthScore,
       isHealthy
+    };
+  }
+
+  private analyzeLatency(logEntries: LogEntry[]) {
+    // Extract all latency measurements from ping/pong/heartbeat messages
+    const latencyEntries = logEntries.filter(log =>
+      log.message.includes('latency:') && log.message.match(/latency:(\d+)ms/)
+    );
+
+    const latencies: number[] = [];
+    for (const entry of latencyEntries) {
+      const match = entry.message.match(/latency:(\d+)ms/);
+      if (match) {
+        const latency = parseInt(match[1]);
+        if (latency >= 0) { // Only include positive latencies (negative values indicate clock sync issues)
+          latencies.push(latency);
+        }
+      }
+    }
+
+    if (latencies.length === 0) {
+      return {
+        averageLatency: 0,
+        minLatency: 0,
+        maxLatency: 0,
+        p95Latency: 0,
+        highLatencyEvents: 0,
+        totalMeasurements: 0
+      };
+    }
+
+    // Sort for percentile calculations
+    const sortedLatencies = [...latencies].sort((a, b) => a - b);
+
+    const averageLatency = Math.round(latencies.reduce((sum, lat) => sum + lat, 0) / latencies.length);
+    const minLatency = sortedLatencies[0];
+    const maxLatency = sortedLatencies[sortedLatencies.length - 1];
+
+    // 95th percentile
+    const p95Index = Math.floor(sortedLatencies.length * 0.95);
+    const p95Latency = sortedLatencies[p95Index];
+
+    // Count high latency events (>50ms is problematic for real-time speech)
+    const highLatencyEvents = latencies.filter(lat => lat > 50).length;
+
+    return {
+      averageLatency,
+      minLatency,
+      maxLatency,
+      p95Latency,
+      highLatencyEvents,
+      totalMeasurements: latencies.length
     };
   }
 
@@ -544,6 +600,147 @@ export class LogAnalyzer {
               firstOccurrence: stagnationStart.toISOString(),
               lastOccurrence: lastEntry.timestamp.toISOString(),
               count: stagnantCount
+            });
+          }
+        }
+      }
+    }
+  }
+
+  private detectLatencyIssues(logEntries: LogEntry[], issues: DeviceIssue[]) {
+    // Extract latency measurements and analyze for speech quality issues
+    const latencyEntries = logEntries.filter(log =>
+      log.message.includes('latency:') && log.message.match(/latency:(\d+)ms/)
+    );
+
+    if (latencyEntries.length === 0) return;
+
+    // Group latency measurements by device pairs (sender/receiver)
+    const devicePairLatencies = new Map<string, { entries: LogEntry[], latencies: number[] }>();
+
+    for (const entry of latencyEntries) {
+      const latencyMatch = entry.message.match(/latency:(\d+)ms/);
+      const senderMatch = entry.message.match(/from ([^(]+)/);
+
+      if (latencyMatch && senderMatch) {
+        const latency = parseInt(latencyMatch[1]);
+        const sender = senderMatch[1].trim();
+        const receiver = entry.device;
+        const pairKey = `${sender} → ${receiver}`;
+
+        if (latency >= 0) { // Only positive latencies
+          if (!devicePairLatencies.has(pairKey)) {
+            devicePairLatencies.set(pairKey, { entries: [], latencies: [] });
+          }
+          devicePairLatencies.get(pairKey)!.entries.push(entry);
+          devicePairLatencies.get(pairKey)!.latencies.push(latency);
+        }
+      }
+    }
+
+    // Analyze each device pair for latency issues
+    for (const [pairKey, data] of devicePairLatencies) {
+      const { entries, latencies } = data;
+      if (latencies.length < 10) continue; // Need enough samples
+
+      const avgLatency = Math.round(latencies.reduce((sum, lat) => sum + lat, 0) / latencies.length);
+      const maxLatency = Math.max(...latencies);
+      const sortedLatencies = [...latencies].sort((a, b) => a - b);
+      const p95Latency = sortedLatencies[Math.floor(sortedLatencies.length * 0.95)];
+
+      // Real-time speech latency thresholds:
+      // - Excellent: <20ms (imperceptible)
+      // - Good: 20-50ms (barely noticeable)
+      // - Acceptable: 50-150ms (noticeable but usable)
+      // - Poor: 150-300ms (annoying delays)
+      // - Unacceptable: >300ms (severely impacts conversation)
+
+      const highLatencyEvents = latencies.filter(lat => lat > 150).length;
+      const criticalLatencyEvents = latencies.filter(lat => lat > 300).length;
+
+      let severity: 'low' | 'medium' | 'high' | 'critical' = 'low';
+      let description = `Node-to-node latency analysis for ${pairKey}`;
+
+      if (criticalLatencyEvents > 0 || maxLatency > 500) {
+        severity = 'critical';
+        description += `. ${criticalLatencyEvents} measurements >300ms (max: ${maxLatency}ms) - would severely disrupt speech conversation.`;
+      } else if (highLatencyEvents > 0 || p95Latency > 150 || avgLatency > 100) {
+        severity = 'high';
+        description += `. Average: ${avgLatency}ms, 95th percentile: ${p95Latency}ms, ${highLatencyEvents} >150ms - would cause noticeable speech delays.`;
+      } else if (p95Latency > 50 || avgLatency > 30) {
+        severity = 'medium';
+        description += `. Average: ${avgLatency}ms, 95th percentile: ${p95Latency}ms - could affect speech quality under load.`;
+      } else {
+        severity = 'low';
+        description += `. Average: ${avgLatency}ms, 95th percentile: ${p95Latency}ms - excellent for real-time speech.`;
+      }
+
+      // Only report issues that would impact speech quality
+      if (severity !== 'low') {
+        issues.push({
+          device: pairKey,
+          type: 'high_latency',
+          severity,
+          description,
+          firstOccurrence: entries[0].timestamp,
+          lastOccurrence: entries[entries.length - 1].timestamp,
+          count: highLatencyEvents + criticalLatencyEvents
+        });
+      }
+    }
+
+    // Also check for processing latency issues by looking at timestamp gaps in rapid sequences
+    this.detectProcessingLatencyIssues(logEntries, issues);
+  }
+
+  private detectProcessingLatencyIssues(logEntries: LogEntry[], issues: DeviceIssue[]) {
+    // Look for processing delays by analyzing timestamp gaps in message sequences
+    const deviceMessageSequences = new Map<string, LogEntry[]>();
+
+    // Group rapid message sequences by device
+    for (const entry of logEntries) {
+      if (entry.message.includes('Sent') || entry.message.includes('Received')) {
+        if (!deviceMessageSequences.has(entry.device)) {
+          deviceMessageSequences.set(entry.device, []);
+        }
+        deviceMessageSequences.get(entry.device)!.push(entry);
+      }
+    }
+
+    for (const [deviceName, messages] of deviceMessageSequences) {
+      if (messages.length < 20) continue; // Need enough samples
+
+      // Look for unusually long gaps between messages that should be processed quickly
+      const processingDelays: number[] = [];
+
+      for (let i = 1; i < messages.length; i++) {
+        const timeDiff = new Date(messages[i].timestamp).getTime() - new Date(messages[i-1].timestamp).getTime();
+
+        // If messages are within 5 seconds of each other, consider it a processing sequence
+        if (timeDiff > 0 && timeDiff < 5000) {
+          processingDelays.push(timeDiff);
+        }
+      }
+
+      if (processingDelays.length > 10) {
+        const avgDelay = Math.round(processingDelays.reduce((sum, delay) => sum + delay, 0) / processingDelays.length);
+        const maxDelay = Math.max(...processingDelays);
+        const slowProcessingEvents = processingDelays.filter(delay => delay > 500).length;
+
+        if (maxDelay > 2000 || avgDelay > 200 || slowProcessingEvents > 5) {
+          const severity = maxDelay > 5000 ? 'critical' :
+                          maxDelay > 2000 ? 'high' :
+                          maxDelay > 1000 ? 'medium' : 'low';
+
+          if (severity !== 'low') {
+            issues.push({
+              device: deviceName,
+              type: 'processing_latency',
+              severity,
+              description: `Message processing delays detected. Average: ${avgDelay}ms, Max: ${maxDelay}ms, ${slowProcessingEvents} >500ms delays - could impact real-time speech performance.`,
+              firstOccurrence: messages[0].timestamp,
+              lastOccurrence: messages[messages.length - 1].timestamp,
+              count: slowProcessingEvents
             });
           }
         }
