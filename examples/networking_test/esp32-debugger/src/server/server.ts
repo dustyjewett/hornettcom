@@ -1,0 +1,176 @@
+import express from 'express';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
+import cors from 'cors';
+import path from 'path';
+import { DeviceManager } from './services/DeviceManager';
+import { LogAnalyzer } from './services/LogAnalyzer';
+import { FileManager } from './services/FileManager';
+
+const app = express();
+const server = createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:5173", // Vite default port
+    methods: ["GET", "POST"]
+  }
+});
+
+const PORT = process.env.PORT || 3001;
+
+// Services
+const deviceManager = new DeviceManager(io);
+const logAnalyzer = new LogAnalyzer();
+const fileManager = new FileManager();
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, '../client/dist')));
+
+// Routes
+app.get('/api/devices', (req, res) => {
+  res.json(deviceManager.getDevices());
+});
+
+app.get('/api/captures', (req, res) => {
+  fileManager.refreshCaptures();
+  res.json(fileManager.getCaptures());
+});
+
+app.get('/api/captures/:id', (req, res) => {
+  const capture = fileManager.getCapture(req.params.id);
+  if (!capture) {
+    return res.status(404).json({ error: 'Capture not found' });
+  }
+  res.json(capture);
+});
+
+app.get('/api/captures/:id/analysis', async (req, res) => {
+  try {
+    console.log(`📊 Starting analysis for capture ${req.params.id}`);
+    const startTime = Date.now();
+
+    const analysis = await logAnalyzer.analyzeCapture(req.params.id);
+
+    const duration = Date.now() - startTime;
+    console.log(`✅ Analysis completed for ${req.params.id} in ${duration}ms`);
+
+    res.json(analysis);
+  } catch (error) {
+    console.error(`❌ Analysis failed for ${req.params.id}:`, error);
+    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+
+    res.status(500).json({
+      error: 'Analysis failed',
+      details: error instanceof Error ? error.message : 'Unknown error',
+      captureId: req.params.id
+    });
+  }
+});
+
+app.post('/api/captures/start', (req, res) => {
+  const { name, duration } = req.body;
+  const captureId = deviceManager.startCapture(name, duration);
+  res.json({ captureId });
+});
+
+app.post('/api/captures/:id/stop', (req, res) => {
+  deviceManager.stopCapture(req.params.id);
+  res.json({ success: true });
+});
+
+app.get('/api/captures/:id/logs', (req, res) => {
+  const { page = '0', limit = '100' } = req.query;
+  const pageNum = parseInt(page as string);
+  const limitNum = parseInt(limit as string);
+
+  try {
+    const logs = fileManager.getCaptureLogEntries(req.params.id);
+    const startIndex = pageNum * limitNum;
+    const endIndex = startIndex + limitNum;
+    const paginatedLogs = logs.slice(startIndex, endIndex);
+
+    res.json({
+      logs: paginatedLogs,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total: logs.length,
+        hasMore: endIndex < logs.length
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch logs' });
+  }
+});
+
+app.get('/api/captures/:id/download', (req, res) => {
+  const capture = fileManager.getCapture(req.params.id);
+  if (!capture) {
+    return res.status(404).json({ error: 'Capture not found' });
+  }
+
+  try {
+    res.download(capture.filePath, `capture-${req.params.id}-logs.jsonl`);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to download logs' });
+  }
+});
+
+// WebSocket connections
+io.on('connection', (socket) => {
+  console.log(`Client connected: ${socket.id}`);
+
+  // Send initial device status
+  socket.emit('devices', deviceManager.getDevices());
+
+  socket.on('disconnect', () => {
+    console.log(`Client disconnected: ${socket.id}`);
+  });
+});
+
+// Start device monitoring
+deviceManager.initialize();
+
+server.listen(PORT, () => {
+  console.log(`🔧 ESP32 Debugger Server running on port ${PORT}`);
+  console.log(`📊 Dashboard: http://localhost:${PORT}`);
+});
+
+// Graceful shutdown handling
+const gracefulShutdown = (signal: string) => {
+  console.log(`\n📴 Received ${signal}. Shutting down gracefully...`);
+
+  // Cleanup devices and captures
+  deviceManager.cleanup();
+
+  // Cleanup file operations
+  fileManager.cleanup();
+
+  // Close server
+  server.close(() => {
+    console.log('🔒 Server closed successfully');
+    process.exit(0);
+  });
+
+  // Force exit if graceful shutdown takes too long
+  setTimeout(() => {
+    console.log('⚠️ Forceful shutdown after 10 seconds');
+    process.exit(1);
+  }, 10000);
+};
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+// Handle uncaught errors to prevent crashes
+process.on('uncaughtException', (error) => {
+  console.error('💥 Uncaught Exception:', error);
+  // Don't exit immediately, log and continue
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('🚨 Unhandled Rejection at:', promise, 'reason:', reason);
+  // Don't exit immediately, log and continue
+});

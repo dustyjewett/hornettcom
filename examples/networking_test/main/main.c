@@ -15,12 +15,16 @@
 #include "esp_mesh.h"
 #include "esp_event.h"
 #include "esp_mac.h"
+#include "esp_efuse.h"
 #include "esp_timer.h"
 #include "nvs_flash.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/event_groups.h"
+#include "freertos/semphr.h"
 #include "driver/gpio.h"
+#include "led_strip.h"
+#include "esp_random.h"
 
 #include "mesh_discovery.h"
 
@@ -45,13 +49,15 @@ static const char *TAG = "HORNETT_NET_TEST";
 #elif CONFIG_DEVICE_ESP32_S3_ZERO
     #define DEVICE_NAME "ESP32S3-Zero-Test"
     #define DEVICE_TYPE "ESP32-S3-Zero"
-    #define LED_PIN 21         // GPIO21 commonly used for LED on ESP32-S3-Zero
+    #define LED_PIN 21         // WS2812B RGB LED on GPIO21 for ESP32-S3-Zero
     #define BUTTON_PIN 0       // Boot button (GPIO0) - standard on ESP32-S3
+    #define HAS_RGB_LED 1      // This device has RGB LED support
 #else
     #define DEVICE_NAME "Feather-Test"
     #define DEVICE_TYPE "ESP32-Feather-V2"
     #define LED_PIN 13         // Built-in LED on Feather
     #define BUTTON_PIN 38      // Boot button on Feather V2
+    #define HAS_RGB_LED 0      // Standard single-color LED
 #endif
 
 #define MESH_ID_SIZE 6
@@ -90,6 +96,127 @@ static uint32_t ping_responses = 0;
 static uint32_t discovery_responses = 0;
 static uint32_t sequence_number = 0;
 
+// RGB LED Color System
+typedef struct {
+    uint8_t red;
+    uint8_t green;
+    uint8_t blue;
+} rgb_color_t;
+
+// Predefined colors (adjusted for GRB LED - swap red and green values)
+static const rgb_color_t COLOR_RED = {0, 255, 0};    // GRB: Green=255 shows as Red
+static const rgb_color_t COLOR_GREEN = {255, 0, 0};  // GRB: Red=255 shows as Green
+static const rgb_color_t COLOR_BLUE = {0, 0, 255};   // Blue stays the same
+static const rgb_color_t COLOR_YELLOW = {255, 255, 0};  // GRB: RG=255 shows as Yellow
+static const rgb_color_t COLOR_CYAN = {255, 0, 255};    // GRB: RB=255 shows as Cyan
+static const rgb_color_t COLOR_MAGENTA = {0, 255, 255}; // GRB: GB=255 shows as Magenta
+static const rgb_color_t COLOR_OFF = {0, 0, 0};
+
+// Primary colors for child devices (excluding red and green) - GRB adjusted
+static const rgb_color_t PRIMARY_COLORS[] = {
+    {0, 0, 255},     // Blue (GRB: B=255)
+    {255, 255, 0},   // Yellow (GRB: RG=255)
+    {0, 255, 255},   // Cyan (GRB: GB=255)
+    {255, 128, 0}    // Orange (GRB: R=255, G=128)
+};
+#define NUM_PRIMARY_COLORS (sizeof(PRIMARY_COLORS) / sizeof(PRIMARY_COLORS[0]))
+
+static rgb_color_t device_color = {255, 0, 0}; // Default to red (disconnected)
+static uint8_t device_mac_hash = 0; // Used for color assignment
+
+#if HAS_RGB_LED
+static led_strip_handle_t led_strip = NULL;
+static SemaphoreHandle_t led_mutex = NULL;
+#endif
+
+// RGB LED control functions
+static void set_led_color(const rgb_color_t* color)
+{
+#if HAS_RGB_LED
+    if (led_strip && led_mutex) {
+        // Take mutex with timeout to prevent deadlock
+        if (xSemaphoreTake(led_mutex, pdMS_TO_TICKS(100)) == pdTRUE) {
+            ESP_ERROR_CHECK(led_strip_set_pixel(led_strip, 0, color->red, color->green, color->blue));
+            ESP_ERROR_CHECK(led_strip_refresh(led_strip));
+            xSemaphoreGive(led_mutex);
+        } else {
+            ESP_LOGW(TAG, "Failed to acquire LED mutex, skipping LED update");
+        }
+    }
+#else
+    // Fallback for non-RGB LEDs - just turn on/off
+    if (color->red > 0 || color->green > 0 || color->blue > 0) {
+        gpio_set_level(LED_PIN, 1);
+    } else {
+        gpio_set_level(LED_PIN, 0);
+    }
+#endif
+}
+
+static void led_off(void)
+{
+    set_led_color(&COLOR_OFF);
+}
+
+// Status LED blink with actual colors
+static void blink_color(const rgb_color_t* color, int duration_ms)
+{
+    set_led_color(color);
+    vTaskDelay(pdMS_TO_TICKS(duration_ms));
+    led_off();
+}
+
+// Initialize RGB LED strip
+static void init_rgb_led(void)
+{
+#if HAS_RGB_LED
+    // Create mutex for thread-safe LED access
+    led_mutex = xSemaphoreCreateMutex();
+    if (led_mutex == NULL) {
+        ESP_LOGE(TAG, "Failed to create LED mutex");
+        return;
+    }
+
+    led_strip_config_t strip_config = {
+        .strip_gpio_num = LED_PIN,
+        .max_leds = 1, // Only one LED on ESP32-S3-Zero
+    };
+
+    led_strip_rmt_config_t rmt_config = {
+        .resolution_hz = 10 * 1000 * 1000, // 10MHz
+        .flags.with_dma = false,
+    };
+
+    ESP_ERROR_CHECK(led_strip_new_rmt_device(&strip_config, &rmt_config, &led_strip));
+    led_off(); // Start with LED off
+    ESP_LOGI(TAG, "🌈 WS2812B RGB LED initialized on GPIO%d with thread-safe mutex", LED_PIN);
+
+    // Test LED colors at startup
+    ESP_LOGI(TAG, "🧪 Testing LED colors...");
+    for (int i = 0; i < NUM_PRIMARY_COLORS; i++) {
+        ESP_LOGI(TAG, "🧪 Testing color %d: RGB(%d,%d,%d)", i,
+                 PRIMARY_COLORS[i].red, PRIMARY_COLORS[i].green, PRIMARY_COLORS[i].blue);
+        set_led_color(&PRIMARY_COLORS[i]);
+        vTaskDelay(pdMS_TO_TICKS(1000)); // Show for 1 second
+    }
+    led_off(); // Turn off after test
+    ESP_LOGI(TAG, "🧪 LED color test complete");
+#else
+    // Initialize as regular GPIO for non-RGB devices
+    gpio_config_t io_conf = {
+        .intr_type = GPIO_INTR_DISABLE,
+        .mode = GPIO_MODE_OUTPUT,
+        .pin_bit_mask = (1ULL << LED_PIN),
+        .pull_down_en = 0,
+        .pull_up_en = 0,
+    };
+    gpio_config(&io_conf);
+    gpio_set_level(LED_PIN, 0);
+    ESP_LOGI(TAG, "💡 Single-color LED initialized on GPIO%d", LED_PIN);
+#endif
+}
+
+// Legacy blink function for backward compatibility
 static void blink_led(int times, int delay_ms)
 {
     for (int i = 0; i < times; i++) {
@@ -100,12 +227,81 @@ static void blink_led(int times, int delay_ms)
     }
 }
 
+// Long blink when sending PING
+static void long_blink_device_color(void)
+{
+    blink_color(&device_color, 800); // Long blink with device color
+    ESP_LOGI(TAG, "💡 Long-blink for PING send (RGB: %d,%d,%d)",
+             device_color.red, device_color.green, device_color.blue);
+}
+
+// Short blink when receiving PING (simulate color from sender)
+static void short_blink_received_color(const char* sender_device_id)
+{
+    // Hash sender device ID to determine their "color"
+    uint8_t sender_hash = 0;
+    for (int i = 0; sender_device_id[i] != '\0'; i++) {
+        sender_hash ^= sender_device_id[i];
+    }
+
+    // Get sender's color from primary colors
+    const rgb_color_t* sender_color = &PRIMARY_COLORS[sender_hash % NUM_PRIMARY_COLORS];
+
+    blink_color(sender_color, 200); // Short blink with sender's color
+    ESP_LOGI(TAG, "💡 Short-blink for PING receive from %s (RGB: %d,%d,%d)",
+             sender_device_id, sender_color->red, sender_color->green, sender_color->blue);
+}
+
+// Check if this device should be the root based on MAC address
+static bool is_designated_root_device(void)
+{
+    uint8_t mac[6];
+    esp_efuse_mac_get_default(mac);
+
+    // Designate cu.usbmodem2101 (MAC: 50:78:7d:18:eb:20) as the fixed root
+    // We'll use a simple rule: devices with MAC ending in :eb:20 are root
+    if (mac[4] == 0xeb && mac[5] == 0x20) {
+        ESP_LOGI(TAG, "👑 Device MAC %02x:%02x:%02x:%02x:%02x:%02x designated as ROOT",
+                 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+        return true;
+    }
+
+    ESP_LOGI(TAG, "🗳️ Device MAC %02x:%02x:%02x:%02x:%02x:%02x configured as CHILD",
+             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    return false;
+}
+
+// Assign device color based on MAC address hash (for consistent colors)
+static void assign_device_color(void)
+{
+    uint8_t mac[6];
+    esp_efuse_mac_get_default(mac);
+
+    // Hash MAC address to get consistent color assignment
+    device_mac_hash = 0;
+    for (int i = 0; i < 6; i++) {
+        device_mac_hash ^= mac[i];
+    }
+
+    if (is_designated_root_device()) {
+        // Root device always gets green
+        device_color = COLOR_GREEN;
+        ESP_LOGI(TAG, "🎨 Device assigned GREEN color (designated root)");
+    } else {
+        // Child devices get random primary colors (not red or green)
+        uint8_t color_index = device_mac_hash % NUM_PRIMARY_COLORS;
+        device_color = PRIMARY_COLORS[color_index];
+        ESP_LOGI(TAG, "🎨 Device assigned RGB color: %d,%d,%d (child device) - MAC hash: %d, index: %d/%d",
+                 device_color.red, device_color.green, device_color.blue, device_mac_hash, color_index, NUM_PRIMARY_COLORS);
+    }
+}
+
 static void device_discovered_callback(const hornett_mesh_device_t* device)
 {
     ESP_LOGI(TAG, "🔍 Device discovered: %s (%s) RSSI: %d", 
              device->device_id, DEVICE_TYPE, device->rssi);
     
-    // Blink LED to indicate device discovery
+    // Quick indication of device discovery
     blink_led(2, 100);
 }
 
@@ -119,6 +315,8 @@ static void mesh_event_handler(void *arg, esp_event_base_t event_base,
         esp_mesh_get_id(&id);
         ESP_LOGI(TAG, "🚀 Mesh started - %s, ID: %02x:%02x:%02x:%02x:%02x:%02x", 
                 DEVICE_NAME, MAC2STR(id.addr));
+        // Assign device color when mesh starts
+        assign_device_color();
         blink_led(3, 200);
         break;
 
@@ -128,13 +326,20 @@ static void mesh_event_handler(void *arg, esp_event_base_t event_base,
         break;
 
     case MESH_EVENT_CHILD_CONNECTED: {
-        mesh_event_child_connected_t *child_connected = 
+        mesh_event_child_connected_t *child_connected =
             (mesh_event_child_connected_t *)event_data;
-        ESP_LOGI(TAG, "👶 Child connected: %02x:%02x:%02x:%02x:%02x:%02x", 
+        ESP_LOGI(TAG, "👶 Child connected: %02x:%02x:%02x:%02x:%02x:%02x",
                 MAC2STR(child_connected->mac));
-        
+
         // Add to discovery list
         hornett_mesh_add_discovered_device(child_connected->mac, -50, 0);
+
+        // Set connected bit for root when first child connects
+        if (esp_mesh_is_root()) {
+            xEventGroupSetBits(mesh_event_group, MESH_CONNECTED_BIT);
+            ESP_LOGI(TAG, "🔗 Root now connected (has children)");
+        }
+
         blink_led(1, 50);
         break;
     }
@@ -219,10 +424,12 @@ static esp_err_t send_network_message(const uint8_t* target_mac,
                 (msg_type == NET_MSG_HEARTBEAT) ? "HEARTBEAT" : "OTHER",
                 msg->sequence, MAC2STR(target_mac));
         
-        // Brief LED flash for sent message
-        gpio_set_level(LED_PIN, 1);
-        vTaskDelay(pdMS_TO_TICKS(50));
-        gpio_set_level(LED_PIN, 0);
+        // Long blink for PING messages, brief flash for others
+        if (msg_type == NET_MSG_PING) {
+            long_blink_device_color();
+        } else {
+            blink_color(&device_color, 50); // Brief flash with device color
+        }
     }
     
     free(buffer);
@@ -243,24 +450,28 @@ static void handle_network_message(const mesh_addr_t* from,
     uint32_t current_time = esp_timer_get_time() / 1000;
     uint32_t latency = current_time - msg->timestamp;
     
-    ESP_LOGI(TAG, "📥 Received %s from %s (%02x:%02x:%02x:%02x:%02x:%02x) seq:%d latency:%dms", 
+    ESP_LOGI(TAG, "📥 Received %s from %s (%02x:%02x:%02x:%02x:%02x:%02x) seq:%d latency:%dms",
              (msg->type == NET_MSG_PING) ? "PING" :
              (msg->type == NET_MSG_PONG) ? "PONG" :
              (msg->type == NET_MSG_DISCOVERY) ? "DISCOVERY" :
              (msg->type == NET_MSG_HEARTBEAT) ? "HEARTBEAT" : "OTHER",
              msg->device_type, MAC2STR(from->addr), msg->sequence, latency);
-    
+
+    // Update device last_seen timestamp to prevent it from being marked as stale
+    hornett_mesh_add_discovered_device(from->addr, -50, 0);
+
     // Handle different message types
     switch (msg->type) {
     case NET_MSG_PING:
         ESP_LOGI(TAG, "🏓 Responding to PING with PONG");
+        short_blink_received_color(msg->device_type); // Short blink when hearing PING
         send_network_message(from->addr, NET_MSG_PONG, NULL, 0);
         break;
         
     case NET_MSG_PONG:
         ping_responses++;
         ESP_LOGI(TAG, "🏓 PONG received (total: %d)", ping_responses);
-        blink_led(1, 25);
+        short_blink_received_color(msg->device_type); // Short blink when hearing PONG
         break;
         
     case NET_MSG_DISCOVERY:
@@ -426,9 +637,45 @@ static void status_monitor_task(void *pvParameters)
 {
     ESP_LOGI(TAG, "📊 Status monitor task started");
     TickType_t last_status_time = 0;
+    TickType_t last_status_led_time = 0;
 
     while (1) {
         TickType_t current_time = xTaskGetTickCount();
+
+        // LED Status indication every 5 seconds
+        if (current_time - last_status_led_time >= pdMS_TO_TICKS(5000)) {
+            bool is_root = esp_mesh_is_root();
+            EventBits_t mesh_bits = xEventGroupGetBits(mesh_event_group);
+            bool is_connected = (mesh_bits & MESH_CONNECTED_BIT) != 0;
+
+            if (is_designated_root_device()) {
+                if (is_connected || is_root) {
+                    // Fixed root: green blink every 5 seconds when running
+                    ESP_LOGI(TAG, "💚 Root status LED: Blinking GREEN (RGB: %d,%d,%d) - connected=%s, is_root=%s",
+                             COLOR_GREEN.red, COLOR_GREEN.green, COLOR_GREEN.blue, is_connected ? "YES" : "NO", is_root ? "YES" : "NO");
+                    blink_color(&COLOR_GREEN, 500);
+                } else {
+                    // Fixed root disconnected: red blink
+                    ESP_LOGI(TAG, "❤️ Root status LED: Blinking RED (RGB: %d,%d,%d) - disconnected",
+                             COLOR_RED.red, COLOR_RED.green, COLOR_RED.blue);
+                    blink_color(&COLOR_RED, 300);
+                }
+            } else {
+                if (is_connected) {
+                    // Connected child device: show assigned color
+                    ESP_LOGI(TAG, "🎨 Child status LED: Blinking RGB %d,%d,%d (connected) - is_root=%s, designated_root=%s",
+                             device_color.red, device_color.green, device_color.blue, is_root ? "YES" : "NO", is_designated_root_device() ? "YES" : "NO");
+                    blink_color(&device_color, 400);
+                } else {
+                    // Disconnected child device: red blink
+                    ESP_LOGI(TAG, "❤️ Child status LED: Blinking RED (RGB: %d,%d,%d) - disconnected",
+                             COLOR_RED.red, COLOR_RED.green, COLOR_RED.blue);
+                    blink_color(&COLOR_RED, 300);
+                }
+            }
+
+            last_status_led_time = current_time;
+        }
 
         // Report status every 15 seconds
         if (current_time - last_status_time >= pdMS_TO_TICKS(15000)) {
@@ -453,10 +700,27 @@ static void status_monitor_task(void *pvParameters)
             ESP_LOGI(TAG, "📊 Messages - Sent: %lu, Received: %lu",
                      messages_sent, messages_received);
 
+            // Update device color when connection state changes
+            if (is_connected && (device_color.red == 255 && device_color.green == 0 && device_color.blue == 0)) {
+                // Just connected - assign new color for child devices
+#ifndef CONFIG_MESH_FIXED_ROOT
+                device_color = PRIMARY_COLORS[device_mac_hash % NUM_PRIMARY_COLORS];
+                ESP_LOGI(TAG, "🎨 Device connected - assigned RGB color: %d,%d,%d",
+                         device_color.red, device_color.green, device_color.blue);
+#endif
+            } else if (!is_connected && !(device_color.red == 255 && device_color.green == 0 && device_color.blue == 0)) {
+                // Just disconnected - switch to red
+                device_color = COLOR_RED;
+                ESP_LOGI(TAG, "❤️ Device disconnected - switched to RED");
+            }
+
+            // Use unused variable to avoid warning
+            (void)is_root;
+
             last_status_time = current_time;
         }
 
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        vTaskDelay(pdMS_TO_TICKS(500)); // Check more frequently for LED updates
     }
 }
 
@@ -474,29 +738,36 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(ret);
     
-    // Initialize GPIO for LED and button
+    // Initialize RGB LED
+    init_rgb_led();
+
+    // Initialize button GPIO
     gpio_config_t io_conf = {
         .intr_type = GPIO_INTR_DISABLE,
-        .mode = GPIO_MODE_OUTPUT,
-        .pin_bit_mask = (1ULL << LED_PIN),
+        .mode = GPIO_MODE_INPUT,
+        .pin_bit_mask = (1ULL << BUTTON_PIN),
         .pull_down_en = 0,
-        .pull_up_en = 0,
+        .pull_up_en = 1,
     };
     gpio_config(&io_conf);
+
+    // Startup LED sequence - rainbow colors
+    ESP_LOGI(TAG, "🌈 Starting RGB LED test sequence");
+    const rgb_color_t startup_colors[] = {COLOR_RED, COLOR_GREEN, COLOR_BLUE, COLOR_YELLOW, COLOR_CYAN, COLOR_MAGENTA};
+    for (int i = 0; i < 6; i++) {
+        blink_color(&startup_colors[i], 200);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
     
-    io_conf.mode = GPIO_MODE_INPUT;
-    io_conf.pin_bit_mask = (1ULL << BUTTON_PIN);
-    io_conf.pull_up_en = 1;
-    gpio_config(&io_conf);
-    
-    // Startup LED sequence
-    blink_led(5, 200);
-    
+    // Initialize ESP netif (required for mesh)
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_LOGI(TAG, "✅ ESP netif initialized");
+
     // Initialize event loop
     ESP_ERROR_CHECK(esp_event_loop_create_default());
-    ESP_ERROR_CHECK(esp_event_handler_register(MESH_EVENT, ESP_EVENT_ANY_ID, 
+    ESP_ERROR_CHECK(esp_event_handler_register(MESH_EVENT, ESP_EVENT_ANY_ID,
                                               &mesh_event_handler, NULL));
-    
+
     // Initialize WiFi
     wifi_init_config_t config = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&config));
@@ -508,17 +779,18 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_mesh_set_max_layer(6));
     ESP_ERROR_CHECK(esp_mesh_set_vote_percentage(1));
 
-    // Configure fixed root or automatic election
-#ifdef CONFIG_MESH_FIXED_ROOT
-    ESP_LOGI(TAG, "👑 Configuring as FIXED ROOT - this device will always be mesh leader");
-    ESP_ERROR_CHECK(esp_mesh_set_type(MESH_ROOT)); // Set as permanent root node
-    ESP_ERROR_CHECK(esp_mesh_fix_root(true)); // Prevent root switching
-    ESP_ERROR_CHECK(esp_mesh_set_self_organized(false, false)); // Disable self-organization for fixed root
-#else
-    ESP_LOGI(TAG, "🗳️  Configuring for AUTOMATIC ROOT ELECTION - will join existing mesh");
-    ESP_ERROR_CHECK(esp_mesh_fix_root(false));
-    ESP_ERROR_CHECK(esp_mesh_set_self_organized(true, false)); // Enable self-organization for child nodes
-#endif
+    // Configure device role based on MAC address
+    bool is_root = is_designated_root_device();
+    if (is_root) {
+        ESP_LOGI(TAG, "👑 Configuring as FIXED ROOT - this device will always be mesh leader");
+        ESP_ERROR_CHECK(esp_mesh_set_type(MESH_ROOT)); // Set as permanent root node
+        ESP_ERROR_CHECK(esp_mesh_fix_root(true)); // Prevent root switching
+        ESP_ERROR_CHECK(esp_mesh_set_self_organized(false, false)); // Disable self-organization for fixed root
+    } else {
+        ESP_LOGI(TAG, "🗳️  Configuring for AUTOMATIC ROOT ELECTION - will join existing mesh");
+        ESP_ERROR_CHECK(esp_mesh_fix_root(false));
+        ESP_ERROR_CHECK(esp_mesh_set_self_organized(true, false)); // Enable self-organization for child nodes
+    }
 
     // Configure mesh for standalone operation
     ESP_LOGI(TAG, "🔧 Configuring mesh for standalone operation...");
@@ -539,20 +811,20 @@ void app_main(void)
     mesh_cfg.allow_channel_switch = true;
 
     // Configure router settings based on device type
-#ifdef CONFIG_MESH_FIXED_ROOT
-    // Fixed root: minimal router config for standalone operation
-    ESP_LOGI(TAG, "🔧 Fixed root: clearing router config for standalone mesh");
-    memset(&mesh_cfg.router, 0, sizeof(mesh_cfg.router)); // Clear router config
-    mesh_cfg.router.allow_router_switch = false;
-#else
-    // Child nodes: configure to find mesh network
-    ESP_LOGI(TAG, "🔧 Child node: configuring to find HORNETT_MESH");
-    const char* mesh_router_ssid = "HORNETT_MESH";
-    mesh_cfg.router.ssid_len = strlen(mesh_router_ssid);
-    memcpy((uint8_t *) &mesh_cfg.router.ssid, mesh_router_ssid, mesh_cfg.router.ssid_len);
-    mesh_cfg.router.password[0] = '\0'; // Empty password
-    mesh_cfg.router.allow_router_switch = false;
-#endif
+    if (is_root) {
+        // Fixed root: minimal router config for standalone operation
+        ESP_LOGI(TAG, "🔧 Fixed root: clearing router config for standalone mesh");
+        memset(&mesh_cfg.router, 0, sizeof(mesh_cfg.router)); // Clear router config
+        mesh_cfg.router.allow_router_switch = false;
+    } else {
+        // Child nodes: configure to find mesh network
+        ESP_LOGI(TAG, "🔧 Child node: configuring to find HORNETT_MESH");
+        const char* mesh_router_ssid = "HORNETT_MESH";
+        mesh_cfg.router.ssid_len = strlen(mesh_router_ssid);
+        memcpy((uint8_t *) &mesh_cfg.router.ssid, mesh_router_ssid, mesh_cfg.router.ssid_len);
+        mesh_cfg.router.password[0] = '\0'; // Empty password
+        mesh_cfg.router.allow_router_switch = false;
+    }
 
     // Configure mesh AP settings
     mesh_cfg.mesh_ap.password[0] = '\0'; // Empty password
@@ -594,8 +866,8 @@ void app_main(void)
     }
 
     // Always create button monitor task and status task
-    xTaskCreate(button_monitor_task, "button_monitor", 2048, NULL, 3, NULL);
-    xTaskCreate(status_monitor_task, "status_monitor", 2048, NULL, 2, NULL);
+    xTaskCreate(button_monitor_task, "button_monitor", 3072, NULL, 3, NULL);
+    xTaskCreate(status_monitor_task, "status_monitor", 4096, NULL, 2, NULL);
 
     ESP_LOGI(TAG, "✅ Network test started successfully");
     if (mesh_config_err != ESP_OK) {

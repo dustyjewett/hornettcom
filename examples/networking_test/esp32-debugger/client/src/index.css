@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-400 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-600;
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-track {
+  @apply bg-gray-800;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  @apply bg-gray-600;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400;
+}
+
+/* Log entry styles */
+.log-level-E {
+  @apply text-red-600 bg-red-50 dark:text-red-400 dark:bg-red-900/20;
+}
+
+.log-level-W {
+  @apply text-amber-600 bg-amber-50 dark:text-amber-400 dark:bg-amber-900/20;
+}
+
+.log-level-I {
+  @apply text-blue-600 bg-blue-50 dark:text-blue-400 dark:bg-blue-900/20;
+}
+
+.log-level-D {
+  @apply text-gray-600 bg-gray-50 dark:text-gray-400 dark:bg-gray-800/20;
+}
+
+.log-level-V {
+  @apply text-gray-500 bg-gray-50 dark:text-gray-500 dark:bg-gray-800/20;
+}

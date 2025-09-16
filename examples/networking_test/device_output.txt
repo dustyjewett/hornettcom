@@ -1,0 +1,798 @@
+[21:43:26] cu.usbmodem21201: I (112) esp_image: segment 1: paddr=00033398 vaddr=3fc99700 sizeI (58479) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:13 latency:23569ms
+[21:43:26] cu.usbmodem21201: I (58479) HORNETT_NET_TEST: 🏓 PONG received (total: 12)
+[21:43:26] cu.usbmodem21401: I (112) esp_image: segment 1: paddr=00033398 vaddr=3fc99700 sizeI (35089) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:26] cu.usbmodem21401: I (35089) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:26] cu.usbmodem21401: I (35089) HORNETT_NET_TEST: 📤 Sent PING message #14 to 50:78:7d:18:eb:21
+[21:43:26] cu.usbmodem21201: I (58659) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:26] cu.usbmodem21201: I (58679) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:26] cu.usbmodem21201: I (58689) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:14 latency:23600ms
+[21:43:26] cu.usbmodem21201: I (58689) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:27] cu.usbmodem21201: I (58759) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_37C574
+[21:43:27] cu.usbmodem21201: I (58779) HORNETT_NET_TEST: 📤 Sent PING message #39 to 94:a9:90:37:c5:74
+[21:43:27] cu.usbmodem21201: I (58889) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:27] cu.usbmodem21301: I (112) esp_image: segment 1: paddr=00033398 vaddr=3fc99700 sizeI (47329) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:27] cu.usbmodem21301: I (47329) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:27] cu.usbmodem21301: I (47339) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:39 latency:-11420ms
+[21:43:27] cu.usbmodem21201: I (59079) HORNETT_NET_TEST: 📤 Sent PONG message #40 to 50:78:7d:18:9e:00
+[21:43:27] cu.usbmodem21301: I (47339) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:27] cu.usbmodem21301: W (47339) wifi:(->sleep)busy, waked:1, dream:0, sleep:0
+[21:43:27] cu.usbmodem21301: I (47349) HORNETT_NET_TEST: 📤 Sent PING message #18 to 50:78:7d:18:eb:21
+[21:43:27] cu.usbmodem21201: I (59149) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:18 latency:11820ms
+[21:43:27] cu.usbmodem21201: I (59149) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:27] cu.usbmodem21301: I (47539) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:27] cu.usbmodem21301: I (47539) HORNETT_NET_TEST: 📤 Sent PONG message #19 to 50:78:7d:18:eb:20
+[21:43:27] cu.usbmodem21401: I (35889) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:27] cu.usbmodem21201: I (59349) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:27] cu.usbmodem21301: I (47609) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:41 latency:-11740ms
+[21:43:27] cu.usbmodem21201: I (59349) HORNETT_NET_TEST: 📤 Sent PONG message #41 to 94:a9:90:37:c5:74
+[21:43:27] cu.usbmodem21301: I (47609) HORNETT_NET_TEST: 🏓 PONG received (total: 8)
+[21:43:27] cu.usbmodem21401: I (35939) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:40 latency:-22947ms
+[21:43:27] cu.usbmodem21401: I (35939) HORNETT_NET_TEST: 🏓 PONG received (total: 6)
+[21:43:27] cu.usbmodem21201: I (59409) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:19 latency:11870ms
+[21:43:27] cu.usbmodem21201: I (59409) HORNETT_NET_TEST: 🏓 PONG received (total: 13)
+[21:43:27] cu.usbmodem21301: I (47809) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:27] cu.usbmodem21201: I (59579) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:27] cu.usbmodem21401: I (36139) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:27] cu.usbmodem21201: I (59609) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:28] cu.usbmodem21301: I (48149) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:28] cu.usbmodem21201: I (60699) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=YES, Layer=1
+[21:43:28] cu.usbmodem21201: I (60699) HORNETT_NET_TEST: 📊 Discovered devices: 2
+[21:43:28] cu.usbmodem21201: I (60699) HORNETT_NET_TEST: 📊 Messages - Sent: 37, Received: 37
+[21:43:29] cu.usbmodem21301: I (49809) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:29] cu.usbmodem21301: I (49809) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:29] cu.usbmodem21301: I (49809) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:29] cu.usbmodem21201: I (61679) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:43:29] cu.usbmodem21201: I (61679) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:43:29] cu.usbmodem21201: I (61679) HORNETT_NET_TEST: 📊 Discovered devices: 2
+[21:43:29] cu.usbmodem21201: I (61679) HORNETT_NET_TEST: 📊 Messages sent: 37
+[21:43:29] cu.usbmodem21201: I (61689) HORNETT_NET_TEST: 📊 Messages received: 37
+[21:43:29] cu.usbmodem21201: I (61689) HORNETT_NET_TEST: 📊 PING responses: 13
+[21:43:30] cu.usbmodem21201: I (61689) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:43:30] cu.usbmodem21201: I (61699) HORNETT_NET_TEST: 📊 Success rate: 100.0%
+[21:43:30] cu.usbmodem21201: I (61699) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:43:30] cu.usbmodem21201: I (61709) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:43:30] cu.usbmodem21401: I (38509) mesh: 5161<active>parent layer:1(node), channel:6, rssi:-45, assoc:1(cnx rssi threshold:-120)my_assoc:0
+[21:43:30] cu.usbmodem21401: I (38989) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:30] cu.usbmodem21401: I (38989) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:30] cu.usbmodem21401: I (38989) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:31] cu.usbmodem21401: I (40009) mesh: [SCAN][ch:6]AP:2, other(ID:0, RD:2), MAP:0, idle:0, candidate:0, root:0, topMAP:0[c:2,i:2][00:00:00:00:00:00][FIXED-ROOT]<weak>
+[21:43:31] cu.usbmodem21401: I (40019) mesh: [FAIL][1]root:0, fail:1, normal:0[weak]
+[21:43:31] cu.usbmodem21401: 
+[21:43:31] cu.usbmodem21401: I (40019) mesh: 2004<arm>parent monitor, my layer:2(cap:6)(node), interval:368214ms, retries:3<>
+[21:43:31] cu.usbmodem21201: I (63699) HORNETT_NET_TEST: 🏓 Running PING test with 2 devices
+[21:43:31] cu.usbmodem21201: I (63699) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_189E00
+[21:43:32] cu.usbmodem21201: I (63999) HORNETT_NET_TEST: 📤 Sent PING message #42 to 50:78:7d:18:9e:00
+[21:43:32] cu.usbmodem21401: I (40849) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:42 latency:-22842ms
+[21:43:32] cu.usbmodem21401: I (40849) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:32] cu.usbmodem21401: I (40989) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:32] cu.usbmodem21401: I (40989) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:32] cu.usbmodem21401: I (41059) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:32] cu.usbmodem21401: I (41169) HORNETT_NET_TEST: 📤 Sent PONG message #16 to 50:78:7d:18:eb:20
+[21:43:32] cu.usbmodem21201: I (64619) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:15 latency:23633ms
+[21:43:32] cu.usbmodem21401: I (41169) HORNETT_NET_TEST: 📤 Sent PING message #15 to 50:78:7d:18:eb:21
+[21:43:32] cu.usbmodem21201: I (64619) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:33] cu.usbmodem21201: I (64799) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:33] cu.usbmodem21201: I (64819) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:33] cu.usbmodem21401: I (41369) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:43 latency:-23442ms
+[21:43:33] cu.usbmodem21201: I (64819) HORNETT_NET_TEST: 📤 Sent PONG message #43 to 50:78:7d:18:9e:00
+[21:43:33] cu.usbmodem21401: I (41379) HORNETT_NET_TEST: 🏓 PONG received (total: 7)
+[21:43:33] cu.usbmodem21201: I (64879) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:16 latency:23819ms
+[21:43:33] cu.usbmodem21201: I (64879) HORNETT_NET_TEST: 🏓 PONG received (total: 14)
+[21:43:33] cu.usbmodem21201: I (64899) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_37C574
+[21:43:33] cu.usbmodem21201: I (64919) HORNETT_NET_TEST: 📤 Sent PING message #44 to 94:a9:90:37:c5:74
+[21:43:33] cu.usbmodem21301: I (53249) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:33] cu.usbmodem21301: I (53249) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:33] cu.usbmodem21301: I (53249) HORNETT_NET_TEST: 📤 Sent PING message #20 to 50:78:7d:18:eb:21
+[21:43:33] cu.usbmodem21401: I (41579) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:33] cu.usbmodem21201: I (65079) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:33] cu.usbmodem21201: I (65089) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:20 latency:11839ms
+[21:43:33] cu.usbmodem21201: I (65089) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:33] cu.usbmodem21301: I (53479) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:44 latency:-11416ms
+[21:43:33] cu.usbmodem21301: I (53479) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:33] cu.usbmodem21201: I (65289) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:33] cu.usbmodem21301: I (53679) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:33] cu.usbmodem21401: I (41979) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:33] cu.usbmodem21201: I (65539) HORNETT_NET_TEST: 📤 Sent PONG message #45 to 94:a9:90:37:c5:74
+[21:43:33] cu.usbmodem21201: I (65719) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:34] cu.usbmodem21301: I (54049) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:34] cu.usbmodem21201: I (65839) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:21 latency:12161ms
+[21:43:34] cu.usbmodem21301: I (54099) HORNETT_NET_TEST: 📤 Sent PONG message #21 to 50:78:7d:18:eb:20
+[21:43:34] cu.usbmodem21201: I (65839) HORNETT_NET_TEST: 🏓 PONG received (total: 15)
+[21:43:34] cu.usbmodem21301: I (54159) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:45 latency:-11130ms
+[21:43:34] cu.usbmodem21301: I (54159) HORNETT_NET_TEST: 🏓 PONG received (total: 9)
+[21:43:34] cu.usbmodem21201: I (66039) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:34] cu.usbmodem21301: I (54359) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:34] cu.usbmodem21201: I (66529) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:17 latency:23452ms
+[21:43:34] cu.usbmodem21401: I (43079) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #17 to 50:78:7d:18:eb:21
+[21:43:34] cu.usbmodem21201: I (66529) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:34] cu.usbmodem21201: I (66719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:43:34] cu.usbmodem21201: I (66719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:43:35] cu.usbmodem21301: I (55219) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:35] cu.usbmodem21301: I (55219) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:35] cu.usbmodem21301: I (55219) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:35] cu.usbmodem21301: W (55329) wifi:(->sleep)busy, waked:1, dream:0, sleep:0
+[21:43:35] cu.usbmodem21201: I (67069) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #46 to 50:78:7d:18:9e:00
+[21:43:35] cu.usbmodem21301: I (55329) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #22 to 50:78:7d:18:eb:21
+[21:43:35] cu.usbmodem21201: I (67069) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:22 latency:11928ms
+[21:43:35] cu.usbmodem21201: I (67079) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:35] cu.usbmodem21301: I (55379) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:47 latency:-11739ms
+[21:43:35] cu.usbmodem21201: I (67119) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #47 to 94:a9:90:37:c5:74
+[21:43:35] cu.usbmodem21301: I (55379) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:35] cu.usbmodem21401: I (43929) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:46 latency:-22890ms
+[21:43:35] cu.usbmodem21401: I (43929) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:36] cu.usbmodem21401: I (44399) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:36] cu.usbmodem21401: I (44399) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:36] cu.usbmodem21401: I (44399) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:37] cu.usbmodem21201: I (69169) HORNETT_NET_TEST: 🏓 Running PING test with 2 devices
+[21:43:37] cu.usbmodem21401: I (45719) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:48 latency:-23443ms
+[21:43:37] cu.usbmodem21201: I (69169) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_189E00
+[21:43:37] cu.usbmodem21401: I (45719) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:37] cu.usbmodem21201: I (69169) HORNETT_NET_TEST: 📤 Sent PING message #48 to 50:78:7d:18:9e:00
+[21:43:37] cu.usbmodem21401: I (45929) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:37] cu.usbmodem21401: I (46079) HORNETT_NET_TEST: 📤 Sent PONG message #18 to 50:78:7d:18:eb:20
+[21:43:37] cu.usbmodem21201: I (69529) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:18 latency:23604ms
+[21:43:37] cu.usbmodem21201: I (69529) HORNETT_NET_TEST: 🏓 PONG received (total: 16)
+[21:43:37] cu.usbmodem21401: I (46129) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:37] cu.usbmodem21401: I (46129) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:37] cu.usbmodem21401: I (46129) HORNETT_NET_TEST: 📤 Sent PING message #19 to 50:78:7d:18:eb:21
+[21:43:38] cu.usbmodem21201: I (69739) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:38] cu.usbmodem21201: I (69749) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:19 latency:23620ms
+[21:43:38] cu.usbmodem21401: I (46309) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:43:38] cu.usbmodem21201: I (69749) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:38] cu.usbmodem21401: I (46309) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:43:38] cu.usbmodem21401: I (46309) HORNETT_NET_TEST: 📊 Messages - Sent: 19, Received: 18
+[21:43:38] cu.usbmodem21201: I (69949) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:38] cu.usbmodem21201: I (69969) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:38] cu.usbmodem21201: I (70069) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_37C574
+[21:43:38] cu.usbmodem21301: I (58379) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:38] cu.usbmodem21301: I (58379) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:38] cu.usbmodem21301: W (58399) wifi:(->sleep)busy, waked:1, dream:0, sleep:0
+[21:43:38] cu.usbmodem21201: I (70139) HORNETT_NET_TEST: 📤 Sent PONG message #49 to 50:78:7d:18:9e:00
+[21:43:38] cu.usbmodem21301: I (58409) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:50 latency:-11660ms
+[21:43:38] cu.usbmodem21201: I (70149) HORNETT_NET_TEST: 📤 Sent PING message #50 to 94:a9:90:37:c5:74
+[21:43:38] cu.usbmodem21301: I (58409) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:38] cu.usbmodem21301: I (58409) HORNETT_NET_TEST: 📤 Sent PING message #23 to 50:78:7d:18:eb:21
+[21:43:38] cu.usbmodem21201: I (70199) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:23 latency:11820ms
+[21:43:38] cu.usbmodem21201: I (70199) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:38] cu.usbmodem21301: I (58609) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:38] cu.usbmodem21301: I (58609) HORNETT_NET_TEST: 📤 Sent PONG message #24 to 50:78:7d:18:eb:20
+[21:43:38] cu.usbmodem21401: I (46929) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:38] cu.usbmodem21201: I (70399) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:38] cu.usbmodem21201: I (70399) HORNETT_NET_TEST: 📤 Sent PONG message #51 to 94:a9:90:37:c5:74
+[21:43:38] cu.usbmodem21301: I (58669) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:51 latency:-11731ms
+[21:43:38] cu.usbmodem21301: I (58669) HORNETT_NET_TEST: 🏓 PONG received (total: 10)
+[21:43:38] cu.usbmodem21401: I (46999) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:49 latency:-22948ms
+[21:43:38] cu.usbmodem21401: I (46999) HORNETT_NET_TEST: 🏓 PONG received (total: 8)
+[21:43:38] cu.usbmodem21201: I (70459) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:24 latency:11850ms
+[21:43:38] cu.usbmodem21201: I (70459) HORNETT_NET_TEST: 🏓 PONG received (total: 17)
+[21:43:38] cu.usbmodem21301: I (58869) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:38] cu.usbmodem21401: I (47199) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:38] cu.usbmodem21201: I (70659) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:39] cu.usbmodem21201: I (70949) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:39] cu.usbmodem21301: I (59219) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:39] cu.usbmodem21201: I (71719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:43:39] cu.usbmodem21201: I (71719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:43:40] cu.usbmodem21301: I (60629) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:40] cu.usbmodem21301: I (60629) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:40] cu.usbmodem21301: I (60629) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:41] cu.usbmodem21301: I (61319) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:43:41] cu.usbmodem21301: I (61319) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:43:41] cu.usbmodem21301: I (61319) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:43:41] cu.usbmodem21301: I (61319) HORNETT_NET_TEST: 📊 Messages sent: 24
+[21:43:41] cu.usbmodem21301: I (61329) HORNETT_NET_TEST: 📊 Messages received: 24
+[21:43:41] cu.usbmodem21301: I (61329) HORNETT_NET_TEST: 📊 PING responses: 10
+[21:43:41] cu.usbmodem21301: I (61339) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:43:41] cu.usbmodem21301: I (61339) HORNETT_NET_TEST: 📊 Success rate: 100.0%
+[21:43:41] cu.usbmodem21401: I (49809) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:41] cu.usbmodem21401: I (49809) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:41] cu.usbmodem21301: I (61539) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:43:41] cu.usbmodem21401: I (49809) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:41] cu.usbmodem21301: I (61539) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:43:41] cu.usbmodem21301: I (61539) HORNETT_NET_TEST: 📊 Messages - Sent: 24, Received: 24
+[21:43:43] cu.usbmodem21201: I (75049) HORNETT_NET_TEST: 🏓 Running PING test with 2 devices
+[21:43:43] cu.usbmodem21201: I (75049) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_189E00
+[21:43:43] cu.usbmodem21201: I (75059) HORNETT_NET_TEST: 📤 Sent PING message #52 to 50:78:7d:18:9e:00
+[21:43:43] cu.usbmodem21401: I (51909) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:52 latency:-23133ms
+[21:43:43] cu.usbmodem21401: I (51909) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:43] cu.usbmodem21401: I (52029) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:43] cu.usbmodem21401: I (52029) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:43] cu.usbmodem21401: I (52119) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:43] cu.usbmodem21401: I (52229) HORNETT_NET_TEST: 📤 Sent PONG message #21 to 50:78:7d:18:eb:20
+[21:43:43] cu.usbmodem21201: I (75669) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:20 latency:23647ms
+[21:43:43] cu.usbmodem21401: I (52229) HORNETT_NET_TEST: 📤 Sent PING message #20 to 50:78:7d:18:eb:21
+[21:43:43] cu.usbmodem21201: I (75669) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:43] cu.usbmodem21201: I (75719) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=YES, Layer=1
+[21:43:43] cu.usbmodem21201: I (75719) HORNETT_NET_TEST: 📊 Discovered devices: 2
+[21:43:44] cu.usbmodem21201: I (75719) HORNETT_NET_TEST: 📊 Messages - Sent: 48, Received: 48
+[21:43:44] cu.usbmodem21201: I (75859) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:44] cu.usbmodem21201: I (75879) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:44] cu.usbmodem21401: I (52429) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:53 latency:-23442ms
+[21:43:44] cu.usbmodem21201: I (75879) HORNETT_NET_TEST: 📤 Sent PONG message #53 to 50:78:7d:18:9e:00
+[21:43:44] cu.usbmodem21401: I (52429) HORNETT_NET_TEST: 🏓 PONG received (total: 9)
+[21:43:44] cu.usbmodem21201: I (75939) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:21 latency:23819ms
+[21:43:44] cu.usbmodem21201: I (75939) HORNETT_NET_TEST: 🏓 PONG received (total: 18)
+[21:43:44] cu.usbmodem21201: I (75959) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_37C574
+[21:43:44] cu.usbmodem21201: I (75979) HORNETT_NET_TEST: 📤 Sent PING message #54 to 94:a9:90:37:c5:74
+[21:43:44] cu.usbmodem21301: I (64339) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:44] cu.usbmodem21401: I (52639) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:44] cu.usbmodem21301: I (64339) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:44] cu.usbmodem21201: I (76139) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:44] cu.usbmodem21301: I (64539) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:54 latency:-11417ms
+[21:43:44] cu.usbmodem21201: I (76279) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:25 latency:11948ms
+[21:43:44] cu.usbmodem21301: I (64539) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:44] cu.usbmodem21201: I (76279) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:44] cu.usbmodem21301: I (64539) HORNETT_NET_TEST: 📤 Sent PING message #25 to 50:78:7d:18:eb:21
+[21:43:44] cu.usbmodem21401: I (53029) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:44] cu.usbmodem21301: I (64739) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:44] cu.usbmodem21201: I (76489) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:44] cu.usbmodem21201: I (76599) HORNETT_NET_TEST: 📤 Sent PONG message #55 to 94:a9:90:37:c5:74
+[21:43:44] cu.usbmodem21301: I (64859) HORNETT_NET_TEST: 📤 Sent PONG message #26 to 50:78:7d:18:eb:20
+[21:43:44] cu.usbmodem21201: I (76659) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:26 latency:11920ms
+[21:43:44] cu.usbmodem21201: I (76659) HORNETT_NET_TEST: 🏓 PONG received (total: 19)
+[21:43:44] cu.usbmodem21201: I (76719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:43:45] cu.usbmodem21201: I (76719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:43:45] cu.usbmodem21201: I (76779) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:45] cu.usbmodem21201: I (76859) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:45] cu.usbmodem21301: I (65159) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:55 latency:-11329ms
+[21:43:45] cu.usbmodem21301: I (65159) HORNETT_NET_TEST: 🏓 PONG received (total: 11)
+[21:43:45] cu.usbmodem21301: I (65349) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:45] cu.usbmodem21301: I (65359) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:45] cu.usbmodem21201: I (77579) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:22 latency:23451ms
+[21:43:45] cu.usbmodem21401: I (54129) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #22 to 50:78:7d:18:eb:21
+[21:43:45] cu.usbmodem21201: I (77579) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:46] cu.usbmodem21301: I (66039) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:46] cu.usbmodem21301: I (66039) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:46] cu.usbmodem21301: I (66039) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:46] cu.usbmodem21201: I (78129) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #56 to 50:78:7d:18:9e:00
+[21:43:46] cu.usbmodem21401: I (54979) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:56 latency:-22891ms
+[21:43:46] cu.usbmodem21201: I (78439) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #57 to 94:a9:90:37:c5:74
+[21:43:46] cu.usbmodem21401: I (54989) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:46] cu.usbmodem21401: I (55219) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:46] cu.usbmodem21401: I (55219) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:46] cu.usbmodem21401: I (55219) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:47] cu.usbmodem21301: I (66999) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:57 latency:-11179ms
+[21:43:47] cu.usbmodem21201: I (78739) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:27 latency:12296ms
+[21:43:47] cu.usbmodem21301: I (66999) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:47] cu.usbmodem21201: I (78739) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:47] cu.usbmodem21301: I (66999) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #27 to 50:78:7d:18:eb:21
+[21:43:48] cu.usbmodem21201: I (80489) HORNETT_NET_TEST: 🏓 Running PING test with 2 devices
+[21:43:48] cu.usbmodem21201: I (80489) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_189E00
+[21:43:48] cu.usbmodem21201: I (80589) HORNETT_NET_TEST: 📤 Sent PING message #58 to 50:78:7d:18:9e:00
+[21:43:48] cu.usbmodem21401: I (57179) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:48] cu.usbmodem21401: I (57179) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:49] cu.usbmodem21401: I (57449) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:58 latency:-23039ms
+[21:43:49] cu.usbmodem21401: I (57449) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:49] cu.usbmodem21401: I (57649) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:49] cu.usbmodem21201: I (81199) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:23 latency:24026ms
+[21:43:49] cu.usbmodem21401: I (57759) HORNETT_NET_TEST: 📤 Sent PONG message #24 to 50:78:7d:18:eb:20
+[21:43:49] cu.usbmodem21201: I (81199) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:49] cu.usbmodem21401: I (57759) HORNETT_NET_TEST: 📤 Sent PING message #23 to 50:78:7d:18:eb:21
+[21:43:49] cu.usbmodem21201: I (81389) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:49] cu.usbmodem21201: I (81409) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:49] cu.usbmodem21401: I (57959) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:59 latency:-23443ms
+[21:43:49] cu.usbmodem21201: I (81409) HORNETT_NET_TEST: 📤 Sent PONG message #59 to 50:78:7d:18:9e:00
+[21:43:49] cu.usbmodem21401: I (57959) HORNETT_NET_TEST: 🏓 PONG received (total: 10)
+[21:43:49] cu.usbmodem21201: I (81469) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:24 latency:23820ms
+[21:43:49] cu.usbmodem21201: I (81469) HORNETT_NET_TEST: 🏓 PONG received (total: 20)
+[21:43:49] cu.usbmodem21201: I (81489) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_37C574
+[21:43:49] cu.usbmodem21201: I (81509) HORNETT_NET_TEST: 📤 Sent PING message #60 to 94:a9:90:37:c5:74
+[21:43:49] cu.usbmodem21401: I (58169) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:49] cu.usbmodem21201: I (81669) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:49] cu.usbmodem21201: I (81719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:43:50] cu.usbmodem21201: I (81719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:43:50] cu.usbmodem21301: I (70059) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:50] cu.usbmodem21201: I (81799) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:28 latency:11745ms
+[21:43:50] cu.usbmodem21301: I (70059) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:50] cu.usbmodem21201: I (81799) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:50] cu.usbmodem21301: I (70059) HORNETT_NET_TEST: 📤 Sent PING message #28 to 50:78:7d:18:eb:21
+[21:43:50] cu.usbmodem21301: I (70069) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:60 latency:-11414ms
+[21:43:50] cu.usbmodem21301: I (70069) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:50] cu.usbmodem21401: I (58559) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:50] cu.usbmodem21201: I (82009) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:50] cu.usbmodem21301: I (70279) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:50] cu.usbmodem21201: I (82119) HORNETT_NET_TEST: 📤 Sent PONG message #61 to 94:a9:90:37:c5:74
+[21:43:50] cu.usbmodem21201: I (82309) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:50] cu.usbmodem21201: I (82429) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:29 latency:12151ms
+[21:43:50] cu.usbmodem21301: I (70679) HORNETT_NET_TEST: 📤 Sent PONG message #29 to 50:78:7d:18:eb:20
+[21:43:50] cu.usbmodem21201: I (82429) HORNETT_NET_TEST: 🏓 PONG received (total: 21)
+[21:43:50] cu.usbmodem21301: I (70749) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:61 latency:-11260ms
+[21:43:50] cu.usbmodem21301: I (70749) HORNETT_NET_TEST: 🏓 PONG received (total: 12)
+[21:43:50] cu.usbmodem21301: I (70859) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:50] cu.usbmodem21201: I (82629) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:50] cu.usbmodem21301: I (70949) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:51] cu.usbmodem21301: I (71449) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:51] cu.usbmodem21301: I (71449) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:51] cu.usbmodem21301: I (71449) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:52] cu.usbmodem21401: I (60629) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:52] cu.usbmodem21401: I (60629) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:52] cu.usbmodem21401: I (60629) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:53] cu.usbmodem21401: I (61539) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:43:53] cu.usbmodem21401: I (61539) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:43:53] cu.usbmodem21401: I (61539) HORNETT_NET_TEST: 📊 Messages - Sent: 24, Received: 24
+[21:43:54] cu.usbmodem21401: I (62659) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:54] cu.usbmodem21401: I (62659) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:54] cu.usbmodem21201: I (86119) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:25 latency:23467ms
+[21:43:54] cu.usbmodem21401: I (62679) HORNETT_NET_TEST: 📤 Sent PING message #25 to 50:78:7d:18:eb:21
+[21:43:54] cu.usbmodem21201: I (86119) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:54] cu.usbmodem21201: I (86329) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:54] cu.usbmodem21401: I (62879) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:62 latency:-23443ms
+[21:43:54] cu.usbmodem21201: I (86329) HORNETT_NET_TEST: 📤 Sent PONG message #62 to 50:78:7d:18:9e:00
+[21:43:54] cu.usbmodem21401: I (62879) HORNETT_NET_TEST: 🏓 PONG received (total: 11)
+[21:43:54] cu.usbmodem21201: I (86409) HORNETT_NET_TEST: 🏓 Running PING test with 2 devices
+[21:43:54] cu.usbmodem21201: I (86409) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_189E00
+[21:43:54] cu.usbmodem21201: I (86409) HORNETT_NET_TEST: 📤 Sent PING message #63 to 50:78:7d:18:9e:00
+[21:43:54] cu.usbmodem21401: I (63089) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:54] cu.usbmodem21401: I (63099) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:63 latency:-23310ms
+[21:43:54] cu.usbmodem21401: I (63099) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:54] cu.usbmodem21201: I (86719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:43:54] cu.usbmodem21201: I (86719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:43:55] cu.usbmodem21401: I (63299) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:55] cu.usbmodem21201: I (86759) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:26 latency:23461ms
+[21:43:55] cu.usbmodem21401: I (63309) HORNETT_NET_TEST: 📤 Sent PONG message #26 to 50:78:7d:18:eb:20
+[21:43:55] cu.usbmodem21201: I (86759) HORNETT_NET_TEST: 🏓 PONG received (total: 22)
+[21:43:55] cu.usbmodem21401: I (63479) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:55] cu.usbmodem21201: I (86959) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:55] cu.usbmodem21401: I (63579) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:43:55] cu.usbmodem21401: I (63579) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:43:55] cu.usbmodem21401: I (63579) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:43:55] cu.usbmodem21401: I (63579) HORNETT_NET_TEST: 📊 Messages sent: 26
+[21:43:55] cu.usbmodem21401: I (63589) HORNETT_NET_TEST: 📊 Messages received: 26
+[21:43:55] cu.usbmodem21401: I (63589) HORNETT_NET_TEST: 📊 PING responses: 11
+[21:43:55] cu.usbmodem21401: I (63599) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:43:55] cu.usbmodem21401: I (63599) HORNETT_NET_TEST: 📊 Success rate: 100.0%
+[21:43:55] cu.usbmodem21201: I (87209) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:55] cu.usbmodem21201: I (87309) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_37C574
+[21:43:55] cu.usbmodem21301: I (75579) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:64 latency:-11730ms
+[21:43:55] cu.usbmodem21201: I (87309) HORNETT_NET_TEST: 📤 Sent PING message #64 to 94:a9:90:37:c5:74
+[21:43:55] cu.usbmodem21301: I (75579) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:55] cu.usbmodem21301: I (75779) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:55] cu.usbmodem21201: I (87659) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:30 latency:11881ms
+[21:43:55] cu.usbmodem21301: I (75909) HORNETT_NET_TEST: 📤 Sent PONG message #30 to 50:78:7d:18:eb:20
+[21:43:55] cu.usbmodem21201: I (87659) HORNETT_NET_TEST: 🏓 PONG received (total: 23)
+[21:43:55] cu.usbmodem21301: I (75959) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:43:55] cu.usbmodem21301: I (75959) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:43:55] cu.usbmodem21301: I (75959) HORNETT_NET_TEST: 📤 Sent PING message #31 to 50:78:7d:18:eb:21
+[21:43:56] cu.usbmodem21201: I (87859) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:56] cu.usbmodem21201: I (87869) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:31 latency:11910ms
+[21:43:56] cu.usbmodem21201: I (87869) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:43:56] cu.usbmodem21401: I (64599) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #27 to 50:78:7d:18:eb:21
+[21:43:56] cu.usbmodem21201: I (88069) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:56] cu.usbmodem21201: I (88109) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:43:56] cu.usbmodem21401: W (64819) wifi:(->sleep)busy, waked:1, dream:0, sleep:0
+[21:43:56] cu.usbmodem21201: I (88269) HORNETT_NET_TEST: 📤 Sent PONG message #65 to 94:a9:90:37:c5:74
+[21:43:56] cu.usbmodem21201: I (88329) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:27 latency:23730ms
+[21:43:56] cu.usbmodem21201: I (88329) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:56] cu.usbmodem21301: I (76759) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:43:56] cu.usbmodem21301: I (76829) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:65 latency:-11240ms
+[21:43:56] cu.usbmodem21301: I (76829) HORNETT_NET_TEST: 🏓 PONG received (total: 13)
+[21:43:56] cu.usbmodem21301: I (76859) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:56] cu.usbmodem21301: I (76859) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:43:56] cu.usbmodem21301: I (76859) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:57] cu.usbmodem21301: I (77029) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:43:57] cu.usbmodem21301: I (77269) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:43:57] cu.usbmodem21301: I (77269) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:43:57] cu.usbmodem21301: I (77269) HORNETT_NET_TEST: 📊 Messages - Sent: 31, Received: 31
+[21:43:57] cu.usbmodem21201: I (89209) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #66 to 50:78:7d:18:9e:00
+[21:43:57] cu.usbmodem21401: I (65759) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:66 latency:-23444ms
+[21:43:57] cu.usbmodem21401: I (65759) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:57] cu.usbmodem21401: I (66039) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:57] cu.usbmodem21401: I (66039) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:43:57] cu.usbmodem21201: I (89499) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #67 to 94:a9:90:37:c5:74
+[21:43:57] cu.usbmodem21401: I (66039) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:43:57] cu.usbmodem21201: I (89599) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:32 latency:11744ms
+[21:43:57] cu.usbmodem21301: I (77859) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #32 to 50:78:7d:18:eb:21
+[21:43:57] cu.usbmodem21201: I (89599) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:58] cu.usbmodem21301: I (78059) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:67 latency:-11200ms
+[21:43:58] cu.usbmodem21301: I (78059) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:43:58] cu.usbmodem21201: I (90719) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=YES, Layer=1
+[21:43:59] cu.usbmodem21201: I (90719) HORNETT_NET_TEST: 📊 Discovered devices: 2
+[21:43:59] cu.usbmodem21201: I (90719) HORNETT_NET_TEST: 📊 Messages - Sent: 63, Received: 63
+[21:43:59] cu.usbmodem21201: I (91549) HORNETT_NET_TEST: 🏓 Running PING test with 2 devices
+[21:43:59] cu.usbmodem21201: I (91549) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_189E00
+[21:43:59] cu.usbmodem21201: I (91649) HORNETT_NET_TEST: 📤 Sent PING message #68 to 50:78:7d:18:9e:00
+[21:43:59] cu.usbmodem21201: I (91719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:00] cu.usbmodem21201: I (91719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:00] cu.usbmodem21401: I (68499) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:68 latency:-23045ms
+[21:44:00] cu.usbmodem21401: I (68499) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:00] cu.usbmodem21401: I (68649) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:44:00] cu.usbmodem21401: I (68649) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:44:00] cu.usbmodem21401: I (68709) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:00] cu.usbmodem21401: I (68819) HORNETT_NET_TEST: 📤 Sent PONG message #29 to 50:78:7d:18:eb:20
+[21:44:00] cu.usbmodem21201: I (92259) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:28 latency:23618ms
+[21:44:00] cu.usbmodem21401: I (68819) HORNETT_NET_TEST: 📤 Sent PING message #28 to 50:78:7d:18:eb:21
+[21:44:00] cu.usbmodem21201: I (92259) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:00] cu.usbmodem21201: I (92449) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:44:00] cu.usbmodem21201: I (92469) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:00] cu.usbmodem21401: I (69019) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:69 latency:-23443ms
+[21:44:00] cu.usbmodem21201: I (92469) HORNETT_NET_TEST: 📤 Sent PONG message #69 to 50:78:7d:18:9e:00
+[21:44:00] cu.usbmodem21401: I (69019) HORNETT_NET_TEST: 🏓 PONG received (total: 12)
+[21:44:00] cu.usbmodem21201: I (92529) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:29 latency:23819ms
+[21:44:00] cu.usbmodem21201: I (92529) HORNETT_NET_TEST: 🏓 PONG received (total: 24)
+[21:44:00] cu.usbmodem21201: I (92549) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_37C574
+[21:44:00] cu.usbmodem21201: I (92569) HORNETT_NET_TEST: 📤 Sent PING message #70 to 94:a9:90:37:c5:74
+[21:44:00] cu.usbmodem21401: I (69229) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:00] cu.usbmodem21201: I (92729) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:01] cu.usbmodem21301: I (81129) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:70 latency:-11419ms
+[21:44:01] cu.usbmodem21301: I (81129) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:01] cu.usbmodem21401: I (69619) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:44:01] cu.usbmodem21301: I (81329) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:01] cu.usbmodem21301: I (81449) HORNETT_NET_TEST: 📤 Sent PONG message #33 to 50:78:7d:18:eb:20
+[21:44:01] cu.usbmodem21201: I (93189) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:33 latency:11863ms
+[21:44:01] cu.usbmodem21201: I (93189) HORNETT_NET_TEST: 🏓 PONG received (total: 25)
+[21:44:01] cu.usbmodem21201: I (93369) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 0,255,255)
+[21:44:01] cu.usbmodem21201: I (93389) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:01] cu.usbmodem21301: I (81909) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:44:01] cu.usbmodem21301: I (81909) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:44:02] cu.usbmodem21301: I (82059) HORNETT_NET_TEST: 📤 Sent PING message #34 to 50:78:7d:18:eb:21
+[21:44:02] cu.usbmodem21201: I (93799) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:34 latency:11896ms
+[21:44:02] cu.usbmodem21201: I (93799) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:02] cu.usbmodem21301: I (82269) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:02] cu.usbmodem21201: I (94009) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:02] cu.usbmodem21301: I (82269) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:02] cu.usbmodem21201: I (94009) HORNETT_NET_TEST: 📤 Sent PONG message #71 to 94:a9:90:37:c5:74
+[21:44:02] cu.usbmodem21301: I (82269) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:02] cu.usbmodem21301: I (82279) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:71 latency:-11730ms
+[21:44:02] cu.usbmodem21301: I (82289) HORNETT_NET_TEST: 🏓 PONG received (total: 14)
+[21:44:02] cu.usbmodem21301: I (82499) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:02] cu.usbmodem21201: I (94469) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:44:02] cu.usbmodem21201: I (94469) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:44:02] cu.usbmodem21201: I (94469) HORNETT_NET_TEST: 📊 Discovered devices: 2
+[21:44:02] cu.usbmodem21201: I (94469) HORNETT_NET_TEST: 📊 Messages sent: 67
+[21:44:02] cu.usbmodem21201: I (94479) HORNETT_NET_TEST: 📊 Messages received: 67
+[21:44:02] cu.usbmodem21201: I (94479) HORNETT_NET_TEST: 📊 PING responses: 25
+[21:44:02] cu.usbmodem21201: I (94489) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:44:02] cu.usbmodem21201: I (94489) HORNETT_NET_TEST: 📊 Success rate: 100.0%
+[21:44:02] cu.usbmodem21201: I (94489) HORNETT_MESH: Removing stale device: HORNETT_189E00
+[21:44:02] cu.usbmodem21201: I (94499) HORNETT_MESH: Removing stale device: HORNETT_37C574
+[21:44:02] cu.usbmodem21301: I (82859) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:44:03] cu.usbmodem21401: I (71449) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:03] cu.usbmodem21401: I (71449) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:03] cu.usbmodem21401: I (71449) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:04] cu.usbmodem21201: I (96719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:05] cu.usbmodem21201: I (96719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:05] cu.usbmodem21401: I (73719) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:44:05] cu.usbmodem21201: I (97179) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:30 latency:23465ms
+[21:44:05] cu.usbmodem21401: I (73719) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:44:05] cu.usbmodem21201: I (97179) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:05] cu.usbmodem21401: I (73729) HORNETT_NET_TEST: 📤 Sent PING message #30 to 50:78:7d:18:eb:21
+[21:44:05] cu.usbmodem21201: I (97389) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:05] cu.usbmodem21401: I (73939) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:72 latency:-23444ms
+[21:44:05] cu.usbmodem21401: I (73939) HORNETT_NET_TEST: 🏓 PONG received (total: 13)
+[21:44:05] cu.usbmodem21201: I (97389) HORNETT_NET_TEST: 📤 Sent PONG message #72 to 50:78:7d:18:9e:00
+[21:44:05] cu.usbmodem21201: I (97509) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:05] cu.usbmodem21401: I (74149) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:06] cu.usbmodem21401: I (74529) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:44:06] cu.usbmodem21301: I (86959) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:44:06] cu.usbmodem21301: I (86959) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:44:06] cu.usbmodem21201: I (98719) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:35 latency:11764ms
+[21:44:06] cu.usbmodem21301: I (86979) HORNETT_NET_TEST: 📤 Sent PING message #35 to 50:78:7d:18:eb:21
+[21:44:06] cu.usbmodem21201: I (98719) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:07] cu.usbmodem21201: I (98919) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:07] cu.usbmodem21301: I (87179) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:73 latency:-11737ms
+[21:44:07] cu.usbmodem21201: I (98919) HORNETT_NET_TEST: 📤 Sent PONG message #73 to 94:a9:90:37:c5:74
+[21:44:07] cu.usbmodem21301: I (87179) HORNETT_NET_TEST: 🏓 PONG received (total: 15)
+[21:44:07] cu.usbmodem21401: I (75629) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #31 to 50:78:7d:18:eb:21
+[21:44:07] cu.usbmodem21201: I (99089) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:31 latency:23460ms
+[21:44:07] cu.usbmodem21201: I (99089) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:44:07] cu.usbmodem21301: I (87379) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:07] cu.usbmodem21301: I (87679) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:07] cu.usbmodem21301: I (87679) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:07] cu.usbmodem21301: I (87679) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:07] cu.usbmodem21301: I (87779) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:44:08] cu.usbmodem21401: I (76859) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:08] cu.usbmodem21401: I (76859) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:08] cu.usbmodem21401: I (76859) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:08] cu.usbmodem21301: I (88879) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #36 to 50:78:7d:18:eb:21
+[21:44:08] cu.usbmodem21201: I (100619) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (94:a9:90:37:c5:74) seq:36 latency:11745ms
+[21:44:08] cu.usbmodem21201: I (100619) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:44:08] cu.usbmodem21401: I (77269) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:44:08] cu.usbmodem21401: I (77269) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:44:09] cu.usbmodem21401: I (77269) HORNETT_NET_TEST: 📊 Messages - Sent: 31, Received: 30
+[21:44:09] cu.usbmodem21201: I (101719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:09] cu.usbmodem21201: I (101719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:10] cu.usbmodem21201: I (102509) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:11] cu.usbmodem21401: I (79679) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:44:11] cu.usbmodem21401: I (79679) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:44:11] cu.usbmodem21201: I (103319) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:32 latency:23647ms
+[21:44:11] cu.usbmodem21401: I (79879) HORNETT_NET_TEST: 📤 Sent PING message #32 to 50:78:7d:18:eb:21
+[21:44:11] cu.usbmodem21201: I (103319) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:11] cu.usbmodem21201: I (103529) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:11] cu.usbmodem21401: I (80079) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:74 latency:-23443ms
+[21:44:11] cu.usbmodem21201: I (103529) HORNETT_NET_TEST: 📤 Sent PONG message #74 to 50:78:7d:18:9e:00
+[21:44:11] cu.usbmodem21401: I (80079) HORNETT_NET_TEST: 🏓 PONG received (total: 14)
+[21:44:11] cu.usbmodem21301: I (91929) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:44:11] cu.usbmodem21301: I (91929) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:44:11] cu.usbmodem21301: I (91929) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:44:11] cu.usbmodem21301: I (91929) HORNETT_NET_TEST: 📊 Messages sent: 36
+[21:44:11] cu.usbmodem21301: I (91939) HORNETT_NET_TEST: 📊 Messages received: 35
+[21:44:11] cu.usbmodem21301: I (91939) HORNETT_NET_TEST: 📊 PING responses: 15
+[21:44:11] cu.usbmodem21401: I (80289) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:12] cu.usbmodem21301: I (91949) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:44:12] cu.usbmodem21301: I (91949) HORNETT_NET_TEST: 📊 Success rate: 97.2%
+[21:44:12] cu.usbmodem21301: I (91949) HORNETT_MESH: Removing stale device: HORNETT_18EB21
+[21:44:12] cu.usbmodem21301: I (92089) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:44:12] cu.usbmodem21301: I (92089) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:12] cu.usbmodem21301: I (92089) HORNETT_NET_TEST: 📊 Messages - Sent: 36, Received: 35
+[21:44:12] cu.usbmodem21401: I (80679) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:44:12] cu.usbmodem21301: I (92959) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:13] cu.usbmodem21301: I (93089) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:13] cu.usbmodem21301: I (93089) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:13] cu.usbmodem21301: I (93089) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:13] cu.usbmodem21401: I (82269) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:13] cu.usbmodem21201: I (105719) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=YES, Layer=1
+[21:44:13] cu.usbmodem21401: I (82269) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:13] cu.usbmodem21201: I (105719) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:14] cu.usbmodem21401: I (82269) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:14] cu.usbmodem21201: I (105719) HORNETT_NET_TEST: 📊 Messages - Sent: 70, Received: 72
+[21:44:14] cu.usbmodem21201: I (106719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:14] cu.usbmodem21201: I (106719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:15] cu.usbmodem21201: I (107509) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:16] cu.usbmodem21401: I (84779) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:44:16] cu.usbmodem21401: I (84779) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:44:16] cu.usbmodem21201: I (108239) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:33 latency:23466ms
+[21:44:16] cu.usbmodem21401: I (84789) HORNETT_NET_TEST: 📤 Sent PING message #33 to 50:78:7d:18:eb:21
+[21:44:16] cu.usbmodem21201: I (108239) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:16] cu.usbmodem21201: I (108449) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:16] cu.usbmodem21401: I (84999) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:75 latency:-23444ms
+[21:44:16] cu.usbmodem21201: I (108449) HORNETT_NET_TEST: 📤 Sent PONG message #75 to 50:78:7d:18:9e:00
+[21:44:16] cu.usbmodem21401: I (84999) HORNETT_NET_TEST: 🏓 PONG received (total: 15)
+[21:44:16] cu.usbmodem21401: I (85209) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:17] cu.usbmodem21401: I (85599) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:44:17] cu.usbmodem21301: I (97959) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:18] cu.usbmodem21201: I (110139) HORNETT_NET_TEST: 📥 Received HEARTBEAT from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:34 latency:23448ms
+[21:44:18] cu.usbmodem21401: I (86699) HORNETT_NET_TEST: 📤 Sent HEARTBEAT message #34 to 50:78:7d:18:eb:21
+[21:44:18] cu.usbmodem21201: I (110139) HORNETT_NET_TEST: 💓 Heartbeat from ESP32-S3-Zero
+[21:44:18] cu.usbmodem21301: I (98499) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:18] cu.usbmodem21301: I (98499) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:18] cu.usbmodem21301: I (98499) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:19] cu.usbmodem21401: I (87679) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:19] cu.usbmodem21401: I (87679) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:19] cu.usbmodem21401: I (87679) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:19] cu.usbmodem21201: I (111719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:19] cu.usbmodem21201: I (111719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:20] cu.usbmodem21201: I (112509) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:22] cu.usbmodem21401: I (90749) HORNETT_NET_TEST: 🏓 Running PING test with 1 devices
+[21:44:22] cu.usbmodem21401: I (90749) HORNETT_NET_TEST: 🏓 Sending PING to HORNETT_18EB21
+[21:44:22] cu.usbmodem21401: I (90939) HORNETT_NET_TEST: 📤 Sent PING message #35 to 50:78:7d:18:eb:21
+[21:44:22] cu.usbmodem21201: I (114379) HORNETT_NET_TEST: 📥 Received PING from ESP32-S3-Zero (50:78:7d:18:9e:00) seq:35 latency:23639ms
+[21:44:22] cu.usbmodem21201: I (114389) HORNETT_NET_TEST: 🏓 Responding to PING with PONG
+[21:44:22] cu.usbmodem21201: I (114589) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:22] cu.usbmodem21401: I (91139) HORNETT_NET_TEST: 📥 Received PONG from ESP32-S3-Zero (50:78:7d:18:eb:20) seq:76 latency:-23444ms
+[21:44:22] cu.usbmodem21201: I (114589) HORNETT_NET_TEST: 📤 Sent PONG message #76 to 50:78:7d:18:9e:00
+[21:44:22] cu.usbmodem21401: I (91139) HORNETT_NET_TEST: 🏓 PONG received (total: 16)
+[21:44:22] cu.usbmodem21301: I (102959) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:23] cu.usbmodem21401: I (91349) HORNETT_NET_TEST: 💡 Short-blink for PING receive from ESP32-S3-Zero (RGB: 255,255,0)
+[21:44:23] cu.usbmodem21401: I (91739) HORNETT_NET_TEST: 💡 Long-blink for PING send (RGB: 255,128,0)
+[21:44:23] cu.usbmodem21401: I (92089) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:44:23] cu.usbmodem21401: I (92089) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:44:23] cu.usbmodem21401: I (92089) HORNETT_NET_TEST: 📊 Messages - Sent: 35, Received: 33
+[21:44:23] cu.usbmodem21301: I (103909) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:23] cu.usbmodem21301: I (103909) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:23] cu.usbmodem21301: I (103909) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:24] cu.usbmodem21401: I (92839) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:44:24] cu.usbmodem21401: I (92839) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:44:24] cu.usbmodem21401: I (92839) HORNETT_NET_TEST: 📊 Discovered devices: 1
+[21:44:24] cu.usbmodem21401: I (92839) HORNETT_NET_TEST: 📊 Messages sent: 35
+[21:44:24] cu.usbmodem21401: I (92849) HORNETT_NET_TEST: 📊 Messages received: 33
+[21:44:24] cu.usbmodem21401: I (92849) HORNETT_NET_TEST: 📊 PING responses: 16
+[21:44:24] cu.usbmodem21401: I (92859) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:44:24] cu.usbmodem21401: I (92859) HORNETT_NET_TEST: 📊 Success rate: 94.3%
+[21:44:24] cu.usbmodem21401: I (92859) HORNETT_MESH: Removing stale device: HORNETT_18EB21
+[21:44:24] cu.usbmodem21401: I (93089) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:24] cu.usbmodem21401: I (93089) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:24] cu.usbmodem21401: I (93089) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:24] cu.usbmodem21201: I (116719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:24] cu.usbmodem21201: I (116719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:25] cu.usbmodem21201: I (117509) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:27] cu.usbmodem21301: I (107319) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:44:27] cu.usbmodem21301: I (107319) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:27] cu.usbmodem21301: I (107319) HORNETT_NET_TEST: 📊 Messages - Sent: 36, Received: 35
+[21:44:27] cu.usbmodem21401: I (95869) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:27] cu.usbmodem21301: I (107959) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:28] cu.usbmodem21201: I (120719) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=YES, Layer=1
+[21:44:28] cu.usbmodem21201: I (120719) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:29] cu.usbmodem21201: I (120719) HORNETT_NET_TEST: 📊 Messages - Sent: 72, Received: 75
+[21:44:29] cu.usbmodem21301: I (109319) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:29] cu.usbmodem21301: I (109319) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:29] cu.usbmodem21301: I (109319) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:29] cu.usbmodem21201: I (121719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:29] cu.usbmodem21201: I (121719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:30] cu.usbmodem21401: I (98499) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:30] cu.usbmodem21401: I (98499) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:30] cu.usbmodem21401: I (98499) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:30] cu.usbmodem21201: I (122509) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:32] cu.usbmodem21401: I (100869) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:32] cu.usbmodem21201: I (124509) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:44:32] cu.usbmodem21201: I (124509) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:44:32] cu.usbmodem21201: I (124509) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:32] cu.usbmodem21201: I (124509) HORNETT_NET_TEST: 📊 Messages sent: 72
+[21:44:32] cu.usbmodem21201: I (124519) HORNETT_NET_TEST: 📊 Messages received: 75
+[21:44:32] cu.usbmodem21201: I (124519) HORNETT_NET_TEST: 📊 PING responses: 25
+[21:44:32] cu.usbmodem21201: I (124529) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:44:32] cu.usbmodem21201: I (124529) HORNETT_NET_TEST: 📊 Success rate: 104.2%
+[21:44:32] cu.usbmodem21301: I (112959) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:34] cu.usbmodem21301: I (114729) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:34] cu.usbmodem21301: I (114729) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:34] cu.usbmodem21301: I (114729) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:34] cu.usbmodem21201: I (126719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:35] cu.usbmodem21201: I (126719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:35] cu.usbmodem21401: I (103909) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:35] cu.usbmodem21401: I (103909) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:35] cu.usbmodem21401: I (103909) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:35] cu.usbmodem21201: I (127539) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:37] cu.usbmodem21401: I (105869) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:37] cu.usbmodem21301: I (117959) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:39] cu.usbmodem21401: I (107319) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:44:39] cu.usbmodem21401: I (107319) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:39] cu.usbmodem21401: I (107319) HORNETT_NET_TEST: 📊 Messages - Sent: 35, Received: 33
+[21:44:39] cu.usbmodem21201: I (131719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:40] cu.usbmodem21201: I (131719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:40] cu.usbmodem21301: I (120139) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:40] cu.usbmodem21301: I (120139) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:40] cu.usbmodem21301: I (120139) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:40] cu.usbmodem21201: I (132539) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:41] cu.usbmodem21401: I (109319) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:41] cu.usbmodem21401: I (109319) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:41] cu.usbmodem21401: I (109319) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:41] cu.usbmodem21301: I (121959) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:44:41] cu.usbmodem21301: I (121959) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:44:41] cu.usbmodem21301: I (121959) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:42] cu.usbmodem21301: I (121959) HORNETT_NET_TEST: 📊 Messages sent: 36
+[21:44:42] cu.usbmodem21301: I (121969) HORNETT_NET_TEST: 📊 Messages received: 35
+[21:44:42] cu.usbmodem21301: I (121969) HORNETT_NET_TEST: 📊 PING responses: 15
+[21:44:42] cu.usbmodem21301: I (121979) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:44:42] cu.usbmodem21301: I (121979) HORNETT_NET_TEST: 📊 Success rate: 97.2%
+[21:44:42] cu.usbmodem21301: I (122549) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:44:42] cu.usbmodem21301: I (122549) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:42] cu.usbmodem21401: I (110869) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:42] cu.usbmodem21301: I (122549) HORNETT_NET_TEST: 📊 Messages - Sent: 36, Received: 35
+[21:44:42] cu.usbmodem21301: I (122989) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:43] cu.usbmodem21201: I (135719) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=YES, Layer=1
+[21:44:43] cu.usbmodem21201: I (135719) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:44] cu.usbmodem21201: I (135719) HORNETT_NET_TEST: 📊 Messages - Sent: 72, Received: 75
+[21:44:44] cu.usbmodem21201: I (136719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:44] cu.usbmodem21201: I (136719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:45] cu.usbmodem21301: I (125549) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:45] cu.usbmodem21301: I (125549) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:45] cu.usbmodem21301: I (125549) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:45] cu.usbmodem21201: I (137539) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:46] cu.usbmodem21401: I (114729) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:46] cu.usbmodem21401: I (114729) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:46] cu.usbmodem21401: I (114729) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:47] cu.usbmodem21401: I (115869) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:48] cu.usbmodem21301: I (127989) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:49] cu.usbmodem21201: I (141719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:49] cu.usbmodem21201: I (141719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:50] cu.usbmodem21201: I (142539) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:50] cu.usbmodem21301: I (130959) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:50] cu.usbmodem21301: I (130959) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:50] cu.usbmodem21301: I (130959) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:51] cu.usbmodem21401: I (120139) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:51] cu.usbmodem21401: I (120139) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:51] cu.usbmodem21401: I (120139) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:52] cu.usbmodem21401: I (120869) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:52] cu.usbmodem21301: I (132989) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:53] cu.usbmodem21301: I (133259) mesh: 5127<assoc>parent layer:1, channel:6, rssi:-34, assoc:2, rssi threshold<-78,-82,-85>
+[21:44:54] cu.usbmodem21401: I (122549) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:44:54] cu.usbmodem21401: I (122549) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:54] cu.usbmodem21401: I (122549) HORNETT_NET_TEST: 📊 Messages - Sent: 35, Received: 33
+[21:44:54] cu.usbmodem21401: I (122869) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:44:54] cu.usbmodem21401: I (122869) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:44:54] cu.usbmodem21401: I (122869) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:54] cu.usbmodem21401: I (122869) HORNETT_NET_TEST: 📊 Messages sent: 35
+[21:44:54] cu.usbmodem21401: I (122879) HORNETT_NET_TEST: 📊 Messages received: 33
+[21:44:54] cu.usbmodem21401: I (122879) HORNETT_NET_TEST: 📊 PING responses: 16
+[21:44:54] cu.usbmodem21401: I (122889) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:44:54] cu.usbmodem21401: I (122889) HORNETT_NET_TEST: 📊 Success rate: 94.3%
+[21:44:54] cu.usbmodem21201: I (146719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:54] cu.usbmodem21201: I (146719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:44:55] cu.usbmodem21201: I (147539) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:56] cu.usbmodem21301: I (136369) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:56] cu.usbmodem21301: I (136369) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:44:56] cu.usbmodem21301: I (136369) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:57] cu.usbmodem21401: I (125549) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:57] cu.usbmodem21401: I (125549) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:44:57] cu.usbmodem21401: I (125549) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:44:57] cu.usbmodem21401: I (125899) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:57] cu.usbmodem21301: I (137779) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:44:57] cu.usbmodem21301: I (137779) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:57] cu.usbmodem21301: I (137779) HORNETT_NET_TEST: 📊 Messages - Sent: 36, Received: 35
+[21:44:57] cu.usbmodem21301: I (137989) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:44:58] cu.usbmodem21201: I (150719) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=YES, Layer=1
+[21:44:58] cu.usbmodem21201: I (150719) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:44:59] cu.usbmodem21201: I (150719) HORNETT_NET_TEST: 📊 Messages - Sent: 72, Received: 75
+[21:44:59] cu.usbmodem21201: I (151719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:44:59] cu.usbmodem21201: I (151719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:45:00] cu.usbmodem21201: I (152539) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:01] cu.usbmodem21301: I (141779) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:01] cu.usbmodem21301: I (141779) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:01] cu.usbmodem21301: I (141779) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:02] cu.usbmodem21401: I (130899) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:02] cu.usbmodem21401: I (130959) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:02] cu.usbmodem21401: I (130959) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:02] cu.usbmodem21401: I (130959) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:02] cu.usbmodem21201: I (154539) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:45:02] cu.usbmodem21201: I (154539) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:45:02] cu.usbmodem21201: I (154539) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:45:02] cu.usbmodem21201: I (154539) HORNETT_NET_TEST: 📊 Messages sent: 72
+[21:45:02] cu.usbmodem21201: I (154549) HORNETT_NET_TEST: 📊 Messages received: 75
+[21:45:02] cu.usbmodem21201: I (154549) HORNETT_NET_TEST: 📊 PING responses: 25
+[21:45:02] cu.usbmodem21201: I (154559) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:45:02] cu.usbmodem21201: I (154559) HORNETT_NET_TEST: 📊 Success rate: 104.2%
+[21:45:02] cu.usbmodem21301: I (142989) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:04] cu.usbmodem21201: I (156719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:45:04] cu.usbmodem21201: I (156719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:45:05] cu.usbmodem21201: I (157569) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:07] cu.usbmodem21401: I (135379) mesh: 5127<assoc>parent layer:1, channel:6, rssi:-43, assoc:2, rssi threshold<-78,-82,-85>
+[21:45:07] cu.usbmodem21301: I (147189) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:07] cu.usbmodem21301: I (147189) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:07] cu.usbmodem21301: I (147189) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:07] cu.usbmodem21401: I (135899) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:07] cu.usbmodem21301: I (147989) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:08] cu.usbmodem21401: I (136369) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:08] cu.usbmodem21401: I (136369) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:08] cu.usbmodem21401: I (136369) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:09] cu.usbmodem21401: I (137779) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:45:09] cu.usbmodem21401: I (137779) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:45:09] cu.usbmodem21401: I (137779) HORNETT_NET_TEST: 📊 Messages - Sent: 35, Received: 33
+[21:45:09] cu.usbmodem21201: I (161719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:45:09] cu.usbmodem21201: I (161719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:45:10] cu.usbmodem21201: I (162569) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:11] cu.usbmodem21301: I (151989) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:45:12] cu.usbmodem21301: I (151989) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:45:12] cu.usbmodem21301: I (151989) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:45:12] cu.usbmodem21301: I (151989) HORNETT_NET_TEST: 📊 Messages sent: 36
+[21:45:12] cu.usbmodem21301: I (151999) HORNETT_NET_TEST: 📊 Messages received: 35
+[21:45:12] cu.usbmodem21301: I (151999) HORNETT_NET_TEST: 📊 PING responses: 15
+[21:45:12] cu.usbmodem21301: I (152009) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:45:12] cu.usbmodem21301: I (152009) HORNETT_NET_TEST: 📊 Success rate: 97.2%
+[21:45:12] cu.usbmodem21301: I (152599) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:12] cu.usbmodem21401: I (140899) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:12] cu.usbmodem21301: I (152599) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:12] cu.usbmodem21301: I (152599) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:13] cu.usbmodem21301: I (153019) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:13] cu.usbmodem21401: I (141779) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:13] cu.usbmodem21401: I (141779) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:13] cu.usbmodem21301: I (153509) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:45:13] cu.usbmodem21401: I (141779) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:13] cu.usbmodem21301: I (153509) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:45:13] cu.usbmodem21301: I (153509) HORNETT_NET_TEST: 📊 Messages - Sent: 36, Received: 35
+[21:45:13] cu.usbmodem21201: I (165719) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=YES, Layer=1
+[21:45:13] cu.usbmodem21201: I (165719) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:45:14] cu.usbmodem21201: I (165719) HORNETT_NET_TEST: 📊 Messages - Sent: 72, Received: 75
+[21:45:14] cu.usbmodem21201: I (166719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:45:15] cu.usbmodem21201: I (166719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:45:15] cu.usbmodem21201: I (167569) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:17] cu.usbmodem21401: I (145899) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:18] cu.usbmodem21301: I (158009) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:18] cu.usbmodem21301: I (158009) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:18] cu.usbmodem21301: I (158009) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:18] cu.usbmodem21301: I (158019) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:18] cu.usbmodem21401: I (147189) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:18] cu.usbmodem21401: I (147189) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:18] cu.usbmodem21401: I (147189) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:19] cu.usbmodem21201: I (171719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:45:19] cu.usbmodem21201: I (171719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:45:20] cu.usbmodem21201: I (172569) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:22] cu.usbmodem21401: I (150899) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:23] cu.usbmodem21301: I (163029) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices
+[21:45:23] cu.usbmodem21301: I (163429) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:23] cu.usbmodem21301: I (163429) HORNETT_NET_TEST: 🗳️ Device MAC 94:a9:90:37:c5:74 configured as CHILD
+[21:45:23] cu.usbmodem21301: I (163429) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:24] cu.usbmodem21401: I (152599) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:24] cu.usbmodem21401: I (152599) HORNETT_NET_TEST: 🗳️ Device MAC 50:78:7d:18:9e:00 configured as CHILD
+[21:45:24] cu.usbmodem21401: I (152599) HORNETT_NET_TEST: 🎨 Child status LED: Blinking RGB 255,128,0 (connected) - is_root=NO, designated_root=NO
+[21:45:24] cu.usbmodem21401: I (152899) HORNETT_NET_TEST: 📊 === NETWORK STATISTICS ===
+[21:45:24] cu.usbmodem21401: I (152899) HORNETT_NET_TEST: 📊 Device: ESP32S3-Zero-Test (ESP32-S3-Zero)
+[21:45:24] cu.usbmodem21401: I (152899) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:45:24] cu.usbmodem21401: I (152899) HORNETT_NET_TEST: 📊 Messages sent: 35
+[21:45:24] cu.usbmodem21401: I (152909) HORNETT_NET_TEST: 📊 Messages received: 33
+[21:45:24] cu.usbmodem21401: I (152909) HORNETT_NET_TEST: 📊 PING responses: 16
+[21:45:24] cu.usbmodem21401: I (152919) HORNETT_NET_TEST: 📊 Discovery responses: 0
+[21:45:24] cu.usbmodem21401: I (152919) HORNETT_NET_TEST: 📊 Success rate: 94.3%
+[21:45:24] cu.usbmodem21201: I (176719) HORNETT_NET_TEST: 👑 Device MAC 50:78:7d:18:eb:20 designated as ROOT
+[21:45:24] cu.usbmodem21201: I (176719) HORNETT_NET_TEST: 💚 Root status LED: Blinking GREEN (RGB: 255,0,0) - connected=YES, is_root=YES
+[21:45:25] cu.usbmodem21401: I (153509) HORNETT_NET_TEST: 📊 Status: Connected=YES, Root=NO, Layer=2
+[21:45:25] cu.usbmodem21401: I (153509) HORNETT_NET_TEST: 📊 Discovered devices: 0
+[21:45:25] cu.usbmodem21401: I (153509) HORNETT_NET_TEST: 📊 Messages - Sent: 35, Received: 33
+[21:45:25] cu.usbmodem21201: I (177569) HORNETT_NET_TEST: 🏓 Running PING test with 0 devices

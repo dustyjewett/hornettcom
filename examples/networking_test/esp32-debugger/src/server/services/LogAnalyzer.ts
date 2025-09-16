@@ -1,0 +1,430 @@
+import { FileManager } from './FileManager';
+import { LogEntry, AnalysisResult, DeviceIssue } from '../types';
+
+export class LogAnalyzer {
+  private fileManager = new FileManager();
+
+  async analyzeCapture(captureId: string): Promise<AnalysisResult> {
+    const capture = this.fileManager.getCapture(captureId);
+    if (!capture) {
+      throw new Error('Capture not found');
+    }
+
+    const logEntries = this.fileManager.getCaptureLogEntries(captureId);
+
+    const analysis: AnalysisResult = {
+      captureId,
+      totalEntries: logEntries.length,
+      timespan: this.calculateTimespan(logEntries),
+      devices: this.analyzeDevices(logEntries),
+      issues: this.detectIssues(logEntries),
+      networkStatus: this.analyzeNetworkStatus(logEntries),
+      meshHealth: this.analyzeMeshHealth(logEntries),
+      summary: ''
+    };
+
+    analysis.summary = this.generateSummary(analysis);
+
+    return analysis;
+  }
+
+  private calculateTimespan(logEntries: LogEntry[]): { start: Date; end: Date; duration: number } {
+    if (logEntries.length === 0) {
+      const now = new Date();
+      return { start: now, end: now, duration: 0 };
+    }
+
+    const start = new Date(logEntries[0].timestamp);
+    const end = new Date(logEntries[logEntries.length - 1].timestamp);
+    const duration = end.getTime() - start.getTime();
+
+    return { start, end, duration };
+  }
+
+  private analyzeDevices(logEntries: LogEntry[]) {
+    const deviceStats = new Map<string, any>();
+
+    for (const entry of logEntries) {
+      if (!deviceStats.has(entry.device)) {
+        deviceStats.set(entry.device, {
+          name: entry.device,
+          totalLogs: 0,
+          errors: 0,
+          reboots: 0,
+          lastSeen: entry.timestamp,
+          messagesSent: 0,
+          messagesReceived: 0,
+          role: 'unknown',
+          connected: false,
+          layer: 0
+        });
+      }
+
+      const stats = deviceStats.get(entry.device);
+      stats.totalLogs++;
+      stats.lastSeen = entry.timestamp;
+
+      // Analyze log content
+      if (entry.level === 'E' || entry.message.includes('ERROR') || entry.message.includes('FAIL')) {
+        stats.errors++;
+      }
+
+      if (entry.message.includes('rst:') || entry.message.includes('boot:')) {
+        stats.reboots++;
+      }
+
+      // Extract network statistics
+      const sentMatch = entry.message.match(/Sent:\s*(\d+)/);
+      if (sentMatch) {
+        stats.messagesSent = parseInt(sentMatch[1]);
+      }
+
+      const receivedMatch = entry.message.match(/Received:\s*(\d+)/);
+      if (receivedMatch) {
+        stats.messagesReceived = parseInt(receivedMatch[1]);
+      }
+
+      // Extract mesh role
+      if (entry.message.includes('Root=YES')) {
+        stats.role = 'root';
+      } else if (entry.message.includes('Root=NO')) {
+        stats.role = 'child';
+      }
+
+      // Extract connection status
+      if (entry.message.includes('Connected=YES')) {
+        stats.connected = true;
+      } else if (entry.message.includes('Connected=NO')) {
+        stats.connected = false;
+      }
+
+      // Extract layer
+      const layerMatch = entry.message.match(/Layer=(\d+)/);
+      if (layerMatch) {
+        stats.layer = parseInt(layerMatch[1]);
+      }
+    }
+
+    return Array.from(deviceStats.values());
+  }
+
+  private detectIssues(logEntries: LogEntry[]): DeviceIssue[] {
+    const issues: DeviceIssue[] = [];
+
+    // Group by device for analysis
+    const deviceLogs = new Map<string, LogEntry[]>();
+    for (const entry of logEntries) {
+      if (!deviceLogs.has(entry.device)) {
+        deviceLogs.set(entry.device, []);
+      }
+      deviceLogs.get(entry.device)!.push(entry);
+    }
+
+    for (const [deviceName, logs] of deviceLogs) {
+      // Check for frequent reboots
+      const reboots = logs.filter(log =>
+        log.message.includes('rst:') ||
+        log.message.includes('boot:') ||
+        log.message.includes('ESP-ROM')
+      );
+
+      if (reboots.length > 2) {
+        issues.push({
+          device: deviceName,
+          type: 'frequent_reboots',
+          severity: 'high',
+          description: `Device rebooted ${reboots.length} times`,
+          firstOccurrence: reboots[0].timestamp,
+          lastOccurrence: reboots[reboots.length - 1].timestamp,
+          count: reboots.length
+        });
+      }
+
+      // Check for stack overflows
+      const stackOverflows = logs.filter(log =>
+        log.message.includes('stack overflow') ||
+        log.message.includes('CORRUPTED')
+      );
+
+      if (stackOverflows.length > 0) {
+        issues.push({
+          device: deviceName,
+          type: 'stack_overflow',
+          severity: 'critical',
+          description: `Stack overflow detected`,
+          firstOccurrence: stackOverflows[0].timestamp,
+          lastOccurrence: stackOverflows[stackOverflows.length - 1].timestamp,
+          count: stackOverflows.length
+        });
+      }
+
+      // Check for mesh connection issues
+      const connectionIssues = logs.filter(log =>
+        log.message.includes('Failed to connect') ||
+        log.message.includes('Connection timeout') ||
+        log.message.includes('Parent disconnected')
+      );
+
+      if (connectionIssues.length > 5) {
+        issues.push({
+          device: deviceName,
+          type: 'connection_issues',
+          severity: 'medium',
+          description: `Frequent connection issues`,
+          firstOccurrence: connectionIssues[0].timestamp,
+          lastOccurrence: connectionIssues[connectionIssues.length - 1].timestamp,
+          count: connectionIssues.length
+        });
+      }
+
+      // Check for message delivery failures
+      const messageFailures = logs.filter(log =>
+        log.message.includes('Message send failed') ||
+        log.message.includes('ESP_ERR_MESH_NO_ROUTE')
+      );
+
+      if (messageFailures.length > 0) {
+        issues.push({
+          device: deviceName,
+          type: 'message_failures',
+          severity: 'medium',
+          description: `Message delivery failures`,
+          firstOccurrence: messageFailures[0].timestamp,
+          lastOccurrence: messageFailures[messageFailures.length - 1].timestamp,
+          count: messageFailures.length
+        });
+      }
+    }
+
+    // Detect ping/pong communication stagnation
+    this.detectCommunicationStagnation(logEntries, issues);
+
+    return issues.sort((a, b) => {
+      const severityOrder = { critical: 3, high: 2, medium: 1, low: 0 };
+      return severityOrder[b.severity] - severityOrder[a.severity];
+    });
+  }
+
+  private analyzeNetworkStatus(logEntries: LogEntry[]) {
+    const networkEvents = logEntries.filter(log =>
+      log.message.includes('Status:') ||
+      log.message.includes('Messages -') ||
+      log.message.includes('PING test') ||
+      log.message.includes('Child connected') ||
+      log.message.includes('Parent connected')
+    );
+
+    return {
+      totalEvents: networkEvents.length,
+      connectionEvents: networkEvents.filter(log =>
+        log.message.includes('connected')
+      ).length,
+      messageEvents: networkEvents.filter(log =>
+        log.message.includes('Messages -')
+      ).length
+    };
+  }
+
+  private analyzeMeshHealth(logEntries: LogEntry[]) {
+    const latestStatusLogs = new Map<string, LogEntry>();
+
+    // Find latest status for each device
+    for (const entry of logEntries) {
+      if (entry.message.includes('Status: Connected=')) {
+        latestStatusLogs.set(entry.device, entry);
+      }
+    }
+
+    const connectedDevices = Array.from(latestStatusLogs.values())
+      .filter(log => log.message.includes('Connected=YES')).length;
+
+    const totalDevices = latestStatusLogs.size;
+
+    const rootDevices = Array.from(latestStatusLogs.values())
+      .filter(log => log.message.includes('Root=YES')).length;
+
+    return {
+      totalDevices,
+      connectedDevices,
+      rootDevices,
+      healthScore: totalDevices > 0 ? (connectedDevices / totalDevices) * 100 : 0,
+      isHealthy: rootDevices === 1 && connectedDevices === totalDevices
+    };
+  }
+
+  private generateSummary(analysis: AnalysisResult): string {
+    const { devices, issues, meshHealth, timespan } = analysis;
+
+    const criticalIssues = issues.filter(i => i.severity === 'critical').length;
+    const highIssues = issues.filter(i => i.severity === 'high').length;
+
+    let summary = `Analyzed ${analysis.totalEntries} log entries over ${Math.round(timespan.duration / 60000)} minutes.\n`;
+    summary += `Mesh Health: ${meshHealth.healthScore.toFixed(1)}% (${meshHealth.connectedDevices}/${meshHealth.totalDevices} devices connected)\n`;
+
+    if (criticalIssues > 0) {
+      summary += `⚠️ ${criticalIssues} critical issues detected\n`;
+    }
+    if (highIssues > 0) {
+      summary += `🔶 ${highIssues} high-priority issues detected\n`;
+    }
+
+    if (meshHealth.isHealthy && issues.length === 0) {
+      summary += `✅ Mesh network appears stable`;
+    }
+
+    return summary;
+  }
+
+  private detectCommunicationStagnation(logEntries: LogEntry[], issues: DeviceIssue[]) {
+    // Look for patterns that indicate communication stagnation:
+    // 1. Devices removing each other as "stale"
+    // 2. PING tests with 0 devices after previously having >0 devices
+    // 3. Message count stagnation
+
+    // Check for stale device removals
+    const staleRemovalEvents = logEntries.filter(log =>
+      log.message.includes('Removing stale device:')
+    );
+
+    if (staleRemovalEvents.length > 0) {
+      // Group by device to identify which devices had stale removal issues
+      const deviceStaleEvents = new Map<string, LogEntry[]>();
+      for (const event of staleRemovalEvents) {
+        if (!deviceStaleEvents.has(event.device)) {
+          deviceStaleEvents.set(event.device, []);
+        }
+        deviceStaleEvents.get(event.device)!.push(event);
+      }
+
+      for (const [deviceName, events] of deviceStaleEvents) {
+        issues.push({
+          device: deviceName,
+          type: 'communication_stagnation',
+          severity: 'high',
+          description: `Device started removing peers as stale (${events.length} removals). This indicates communication breakdown in the mesh network.`,
+          firstOccurrence: events[0].timestamp,
+          lastOccurrence: events[events.length - 1].timestamp,
+          count: events.length
+        });
+      }
+    }
+
+    // Check for PING test degradation (devices going from >0 to 0 discovered devices)
+    const pingTestEntries = logEntries.filter(log =>
+      log.message.includes('Running PING test with')
+    );
+
+    if (pingTestEntries.length > 10) { // Only analyze if we have enough data
+      const devicePingHistory = new Map<string, { deviceCount: number; timestamp: Date }[]>();
+
+      for (const entry of pingTestEntries) {
+        const match = entry.message.match(/Running PING test with (\d+) devices/);
+        if (match) {
+          const deviceCount = parseInt(match[1]);
+          if (!devicePingHistory.has(entry.device)) {
+            devicePingHistory.set(entry.device, []);
+          }
+          devicePingHistory.get(entry.device)!.push({
+            deviceCount,
+            timestamp: new Date(entry.timestamp)
+          });
+        }
+      }
+
+      for (const [deviceName, history] of devicePingHistory) {
+        if (history.length < 5) continue; // Need enough data points
+
+        // Look for pattern: had devices (>0) then went to 0 for extended period
+        let hadDevices = false;
+        let zeroDeviceStreak = 0;
+        let degradationStart: Date | null = null;
+
+        for (let i = 0; i < history.length; i++) {
+          if (history[i].deviceCount > 0) {
+            hadDevices = true;
+            zeroDeviceStreak = 0;
+          } else if (hadDevices && history[i].deviceCount === 0) {
+            if (zeroDeviceStreak === 0) {
+              degradationStart = history[i].timestamp;
+            }
+            zeroDeviceStreak++;
+          }
+        }
+
+        // If we had a streak of 5+ consecutive zero-device pings after having devices
+        if (hadDevices && zeroDeviceStreak >= 5 && degradationStart) {
+          issues.push({
+            device: deviceName,
+            type: 'mesh_discovery_failure',
+            severity: 'high',
+            description: `Device lost ability to discover other mesh devices. Started with active connections but degraded to 0 devices for ${zeroDeviceStreak} consecutive ping tests.`,
+            firstOccurrence: degradationStart.toISOString(),
+            lastOccurrence: history[history.length - 1].timestamp.toISOString(),
+            count: zeroDeviceStreak
+          });
+        }
+      }
+    }
+
+    // Check for message count stagnation by looking at "Messages - Sent: X, Received: Y" entries
+    const messageCountEntries = logEntries.filter(log =>
+      log.message.includes('Messages - Sent:')
+    );
+
+    if (messageCountEntries.length > 5) {
+      const deviceMessageHistory = new Map<string, { sent: number; received: number; timestamp: Date }[]>();
+
+      for (const entry of messageCountEntries) {
+        const match = entry.message.match(/Messages - Sent: (\d+), Received: (\d+)/);
+        if (match) {
+          const sent = parseInt(match[1]);
+          const received = parseInt(match[2]);
+          if (!deviceMessageHistory.has(entry.device)) {
+            deviceMessageHistory.set(entry.device, []);
+          }
+          deviceMessageHistory.get(entry.device)!.push({
+            sent,
+            received,
+            timestamp: new Date(entry.timestamp)
+          });
+        }
+      }
+
+      for (const [deviceName, history] of deviceMessageHistory) {
+        if (history.length < 4) continue; // Need at least 4 data points
+
+        // Look for stagnation: same message counts for 3+ consecutive reports
+        let stagnantCount = 0;
+        let stagnationStart: Date | null = null;
+
+        for (let i = 1; i < history.length; i++) {
+          const prev = history[i - 1];
+          const curr = history[i];
+
+          if (curr.sent === prev.sent && curr.received === prev.received) {
+            if (stagnantCount === 0) {
+              stagnationStart = curr.timestamp;
+            }
+            stagnantCount++;
+          } else {
+            stagnantCount = 0;
+            stagnationStart = null;
+          }
+        }
+
+        if (stagnantCount >= 3 && stagnationStart) {
+          const lastEntry = history[history.length - 1];
+          issues.push({
+            device: deviceName,
+            type: 'message_count_stagnation',
+            severity: 'medium',
+            description: `Message counters stopped incrementing at Sent: ${lastEntry.sent}, Received: ${lastEntry.received}. This suggests communication has ceased.`,
+            firstOccurrence: stagnationStart.toISOString(),
+            lastOccurrence: lastEntry.timestamp.toISOString(),
+            count: stagnantCount
+          });
+        }
+      }
+    }
+  }
+}

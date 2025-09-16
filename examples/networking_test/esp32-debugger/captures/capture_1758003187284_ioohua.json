@@ -1,0 +1,10 @@
+{
+  "id": "capture_1758003187284_ioohua",
+  "name": "Debug Test Capture",
+  "startTime": "2025-09-16T06:13:07.284Z",
+  "endTime": null,
+  "status": "active",
+  "logCount": 521,
+  "filePath": "/Users/dusty/projects/personal/hornettcom/examples/networking_test/esp32-debugger/captures/capture_1758003187284_ioohua.jsonl",
+  "metadataPath": "/Users/dusty/projects/personal/hornettcom/examples/networking_test/esp32-debugger/captures/capture_1758003187284_ioohua.json"
+}

@@ -1,0 +1,347 @@
+Indexing took 0 seconds
+Indexing strategy: LightModules
+MMap generator: v1
+Header to module strategy: min usages threshold = 8, min module size = 0kb
+Number of errors = 23
+Number of unique errors = 24
+Number of compiled modules = 0
+Number of reused modules = 0
+Number of merged definitions = 0
+Number of skipped bodies = 0
+Number of accepts via secondary include = 0
+Number of rejects via secondary include = 0
+SIDYes = 0, SIDNo = 0, SIDUnsure = 3082
+SIFYes = 381, SIFNo = 2677
+Modules cache size = 180.16 MB
+No failed modules
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/main/main.c: 5 errors
+[0, 0]  - unknown argument '-mlongcalls'; did you mean '-mlong-calls'?
+[0, 0]  - unknown argument: '-fstrict-volatile-bitfields'
+[0, 0]  - unknown argument: '-fno-tree-switch-conversion'
+[0, 0]  - optimization flag '-freorder-blocks' is not supported
+[0, 0]  - too many errors emitted, stopping now
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h: 1 errors
+[1042, 2]  - Unsupported architecture
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/_types.h: 1 errors
+[36, 2]  - architecture not supported
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_string.h: 2 errors
+[161, 9]  - expected function body after function declarator
+[163, 76]  - expected function body after function declarator
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_size_t.h: 1 errors
+[50, 9]  - unknown type name '__darwin_size_t'
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types.h: 14 errors
+[67, 9]  - unknown type name '__int64_t'
+[68, 9]  - unknown type name '__int32_t'; did you mean '__int128_t'?
+[69, 9]  - unknown type name '__int32_t'; did you mean '__int128_t'?
+[72, 9]  - unknown type name '__uint32_t'; did you mean '__uint128_t'?
+[73, 9]  - unknown type name '__uint32_t'; did you mean '__uint128_t'?
+[74, 9]  - unknown type name '__uint64_t'
+[80, 9]  - unknown type name '__darwin_natural_t'
+[82, 9]  - unknown type name '__uint16_t'; did you mean '__uint128_t'?
+[83, 9]  - unknown type name '__int64_t'
+[84, 9]  - unknown type name '__int32_t'; did you mean '__int128_t'?
+[85, 9]  - unknown type name '__uint32_t'; did you mean '__uint128_t'?
+[86, 9]  - unknown type name '__int32_t'; did you mean '__int128_t'?
+[87, 9]  - unknown type name '__uint32_t'; did you mean '__uint128_t'?
+[88, 9]  - unknown type name '__uint32_t'; did you mean '__uint128_t'?
+Processed 1 TUs in
+ - real time = 424ms
+ - indexing CPU time = 86ms
+ - symbols writing CPU time = 170ms
+ - symbols reading CPU time = 1ms
+ - waiting to finish time = 337ms
+TU [/Users/dusty/projects/personal/hornettcom/examples/networking_test/main/main.c] processed in 86ms and succeed.
+
+WAIT TIME:
+Waiting for symbol files took 0ms
+Waiting for modules took 0ms of CPU time
+
+PROCESSED TIMES:
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_clock_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/limits.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/managed_components/espressif__led_strip/include/led_strip_types.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_ino_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_wifi_types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_mac.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uint16_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/wait.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/_types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_private/log_attr.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/malloc/_malloc_type.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/esp32s3/include/xtensa/config/core.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_ctype.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_static_assert.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_timer/include/esp_timer.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/task.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_driver_gpio/include/driver/gpio.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_int32_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/stdio.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/inttypes.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_suseconds_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_in_addr_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fd_copy.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_netif/include/esp_netif.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stddef_max_align_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uint64_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/register/soc/reg_base.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_key_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_common/include/esp_compiler.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_int8_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fd_isset.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_ctermid.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_ino64_t.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stdarg___va_copy.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_mode_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xtensa/corebits.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fd_setsize.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/hal/include/hal/gpio_types.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_time_t.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/main/main.c processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_blkcnt_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/signal.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/queue.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_intmax_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/ip4_addr.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/config/xtensa/include/freertos/FreeRTOSConfig_arch.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/ip_addr.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_posix_availability.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_buffer.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_int64_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_cond_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_blksize_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xtensa_config.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_rom/include/esp_rom_gpio.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdlib.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fsblkcnt_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_timeval.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/event_groups.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/managed_components/espressif__led_strip/include/led_strip.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_rwlock_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/spinlock.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/esp32s3/include/xtensa/config/core-isa.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_inttypes.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_common/include/esp_idf_version.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_select.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/semphr.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_wint_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_driver_spi/include/driver/spi_common.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/appleapiopts.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/fcntl.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_nlink_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_event/include/esp_event.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_intr_alloc.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fsfilcnt_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_o_sync.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xtensa/xtruntime-frames.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/port/freertos/include/arch/sys_arch.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_rom/include/esp_rom_sys.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/_mcontext.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_private/wifi.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/stream_buffer.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_intptr_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/port/include/lwipopts.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_wifi_crypto_types.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/alloca.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/limits.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_t.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/build/config/sdkconfig.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_interface.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/gpio_pins.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stdarg_header_macro.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/sys/unistd.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/deprecated_definitions.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stdarg___gnuc_va_list.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/sys/reent.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_system/include/esp_private/crosscore_int.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_strings.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/inttypes.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_int.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_config.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_color.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/include/freertos/portbenchmark.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/heap/include/multi_heap.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_etm.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_memory_utils.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/sys/poll.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/malloc/_ptrcheck.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_useconds_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/sys/select.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_filesec_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/port/include/sockets_ext.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stddef_header_macro.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_symbol_aliasing.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/portable.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_intr_types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/projdefs.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/heap/include/esp_heap_caps.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_wifi_types_generic.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_netif/include/esp_netif_defaults.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xtensa/xtruntime.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/managed_components/espressif__led_strip/include/led_strip_spi.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_common/include/esp_bit_defs.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/port/esp32xx/include/arch/cc.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_timespec.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/esp_newlib.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_system/include/esp_ipc.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/sys/ioctl.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stdarg_va_copy.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/hal/include/hal/rmt_types.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_id_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/timers.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_errno_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_args.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_wifi_default.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/esp32s3/include/xtensa/config/specreg.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/limits.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_assert.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/src/network/mesh_discovery.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/arch.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/assert.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_netif/include/esp_netif_types.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_ucontext.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/stdint.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/esp_additions/include/freertos/idf_additions.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fd_set.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_in_port_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_bounds.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_uid_t.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/build/<built-in> processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/debug.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/resource.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_caddr_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_ssize_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/malloc/_malloc.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/port/include/sntp/sntp_get_set_time.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_event/include/esp_event_base.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_write.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_netif/include/esp_netif_ip_addr.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_int16_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_dev_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_attr.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_common/include/esp_macros.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/stdbool.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xtensa/xtruntime-core-state.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_gid_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/mpu_wrappers.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/errno.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stdarg_va_list.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/types.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_ct_rune_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_string.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_rune_t.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/managed_components/espressif__led_strip/include/led_strip_rmt.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_sigset_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/AvailabilityInternalLegacy.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_format.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_printf.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_level.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_o_dsync.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/unistd.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uintmax_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_driver_gpio/include/driver/gpio_etm.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_off_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_private/wifi_types.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_seek_set.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/list.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/select.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/unistd.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/stdio.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_mutexattr_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/nvs_flash/include/nvs_flash.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_once_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_rwlockattr_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/esp32s3/include/xtensa/config/tie.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/gethostuuid.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_abort.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/ip6_addr.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fd_def.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/def.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xtensa_api.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fd_clr.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/sys/errno.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_mesh_internal.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_system/include/esp_system.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_fd_zero.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_uuid_t.h processed 1 times
+File /Users/dusty/projects/personal/hornettcom/examples/networking_test/build/<command line> processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_driver_rmt/include/driver/rmt_types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/local/esp_wifi_types_native.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/stdint.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_cpu.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xtensa_context.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_driver_spi/include/driver/spi_master.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/nvs_flash/include/nvs.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_posix_vdisable.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/esp32s3/include/xtensa/config/core-matmap.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_uintptr_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_smartconfig.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/reset_reasons.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_va_list.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uint32_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xtensa/hal.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_common/include/esp_attr.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_pid_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_random.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/queue.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_key_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types/_uint8_t.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/stdio.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_short.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/soc.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/errno.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/message_buffer.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_s_ifmt.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_system/include/esp_task.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/assert.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_common/include/esp_err.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/ctype.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_condattr_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/gpio_num.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/soc_caps.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_wifi.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/esp32s3/include/xtensa/config/system.h processed 1 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stdarg_va_arg.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_char.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/xtensa/include/xt_instr_macros.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/config/include/freertos/FreeRTOSConfig.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_mutex_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/clk_tree_defs.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_sigaltstack.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_common/include/esp_assert.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/endian.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/syslimits.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/runetype.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/machine/signal.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/hal/include/hal/spi_types.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/log/include/esp_log_timestamp.h processed 1 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_pthread/_pthread_attr_t.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/ip6_zone.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_partition/include/esp_partition.h processed 1 times
+File /Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/opt.h processed 2 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/AvailabilityVersions.h processed 2 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_rsize_t.h processed 2 times
+File /Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/FreeRTOS.h processed 2 times
+File /Users/dusty/projects/personal/esp-idf/components/esp_wifi/include/esp_mesh.h processed 2 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/AvailabilityInternal.h processed 2 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_wchar_t.h processed 3 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/string.h processed 3 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/stdarg.h processed 4 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_null.h processed 4 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/stdlib.h processed 7 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stddef_offsetof.h processed 10 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/stddef.h processed 10 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stddef_wchar_t.h processed 10 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stddef_size_t.h processed 10 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stddef_null.h processed 10 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stddef_rsize_t.h processed 10 times
+File /Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/__stddef_ptrdiff_t.h processed 10 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/_types/_size_t.h processed 13 times
+File /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/Availability.h processed 15 times

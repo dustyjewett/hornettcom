@@ -1,0 +1,10 @@
+{
+  "id": "capture_1758001308762_egs44a",
+  "name": "Capture 9/15/2025, 10:41:48 PM",
+  "startTime": "2025-09-16T05:41:48.762Z",
+  "endTime": null,
+  "status": "active",
+  "logCount": 4334,
+  "filePath": "/Users/dusty/projects/personal/hornettcom/examples/networking_test/esp32-debugger/captures/capture_1758001308762_egs44a.jsonl",
+  "metadataPath": "/Users/dusty/projects/personal/hornettcom/examples/networking_test/esp32-debugger/captures/capture_1758001308762_egs44a.json"
+}

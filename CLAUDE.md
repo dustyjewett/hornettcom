@@ -54,6 +54,30 @@ ALWAYS maintain PROJECT_PLAN.md as the central planning document:
 - Build failures with unclear messages
 - Hardware-specific setup requirements
 
+## Self-Validation and Skepticism
+
+**CRITICAL: Always be skeptical of your own solutions and past work:**
+
+1. **Verify Assumptions**: Never assume previous fixes worked correctly just because they compiled or seemed to address symptoms
+2. **Test Rigorously**: Always validate that solutions actually solve the underlying problem, not just surface-level symptoms
+3. **Question Past Work**: When issues resurface, immediately question whether previous "fixes" were truly correct
+4. **Measure Actual Behavior**: Don't rely on code changes alone - verify the system behaves as expected through testing and monitoring
+5. **Document Uncertainty**: When implementing fixes, clearly note what is uncertain and needs validation
+
+**Red flags that indicate overconfidence:**
+- Marking tasks as "completed" without thorough verification
+- Assuming code changes work without testing
+- Not questioning why similar issues keep occurring
+- Making multiple changes without isolating which one actually works
+- Claiming fixes are "integrated" when they haven't been validated in the running system
+
+**Always verify:**
+- Does the mesh network actually form between devices?
+- Are messages actually being sent and received?
+- Do LED colors actually match expected behavior?
+- Are device roles correctly assigned and functioning?
+- Has firmware actually been flashed to all devices successfully?
+
 ## ESP-IDF Environment
 
 ESP-IDF is installed at `~/projects/personal/esp-idf/`
