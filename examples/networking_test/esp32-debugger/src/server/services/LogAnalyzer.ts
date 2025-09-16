@@ -5,6 +5,9 @@ export class LogAnalyzer {
   private fileManager = new FileManager();
 
   async analyzeCapture(captureId: string): Promise<AnalysisResult> {
+    // Refresh captures to ensure we have the latest files loaded
+    this.fileManager.refreshCaptures();
+
     const capture = this.fileManager.getCapture(captureId);
     if (!capture) {
       throw new Error('Capture not found');
