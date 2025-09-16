@@ -15,16 +15,17 @@ export class LogAnalyzer {
 
     const logEntries = this.fileManager.getCaptureLogEntries(captureId);
     const errorEntries = this.extractErrorEntries(logEntries);
+    const issues = this.detectIssues(logEntries);
 
     const analysis: AnalysisResult = {
       captureId,
       totalEntries: logEntries.length,
       timespan: this.calculateTimespan(logEntries),
       devices: this.analyzeDevices(logEntries),
-      issues: this.detectIssues(logEntries),
+      issues,
       errorEntries,
       networkStatus: this.analyzeNetworkStatus(logEntries),
-      meshHealth: this.analyzeMeshHealth(logEntries),
+      meshHealth: this.analyzeMeshHealth(logEntries, issues),
       summary: ''
     };
 
@@ -241,7 +242,7 @@ export class LogAnalyzer {
     };
   }
 
-  private analyzeMeshHealth(logEntries: LogEntry[]) {
+  private analyzeMeshHealth(logEntries: LogEntry[], issues: DeviceIssue[]) {
     const latestStatusLogs = new Map<string, LogEntry>();
 
     // Find latest status for each device
@@ -259,12 +260,29 @@ export class LogAnalyzer {
     const rootDevices = Array.from(latestStatusLogs.values())
       .filter(log => log.message.includes('Root=YES')).length;
 
+    // Base health score on connectivity
+    let healthScore = totalDevices > 0 ? (connectedDevices / totalDevices) * 100 : 0;
+
+    // Reduce health score based on user experience impact from issues
+    const criticalIssues = issues.filter(i => i.severity === 'critical').length;
+    const highIssues = issues.filter(i => i.severity === 'high').length;
+    const mediumIssues = issues.filter(i => i.severity === 'medium').length;
+
+    // Apply penalties for issues that would impact user experience:
+    // Critical issues: -40 points (would severely disrupt speech)
+    // High issues: -15 points (would cause noticeable hiccups)
+    // Medium issues: -5 points (minor quality impact)
+    const issuePenalty = (criticalIssues * 40) + (highIssues * 15) + (mediumIssues * 5);
+    healthScore = Math.max(0, healthScore - issuePenalty);
+
+    const isHealthy = rootDevices === 1 && connectedDevices === totalDevices && issues.length === 0;
+
     return {
       totalDevices,
       connectedDevices,
       rootDevices,
-      healthScore: totalDevices > 0 ? (connectedDevices / totalDevices) * 100 : 0,
-      isHealthy: rootDevices === 1 && connectedDevices === totalDevices
+      healthScore,
+      isHealthy
     };
   }
 
