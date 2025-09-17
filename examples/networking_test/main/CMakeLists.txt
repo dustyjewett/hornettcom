@@ -2,7 +2,7 @@
 # Using ESP-NOW implementation for low-latency real-time speech
 
 idf_component_register(
-    SRCS "main_espnow.c" "espnow_hornett.c"
+    SRCS "main_espnow.c" "espnow_hornett.c" "audio_integration.c"
     INCLUDE_DIRS "."
     REQUIRES esp_wifi nvs_flash driver esp_timer esp_event led_strip efuse
 )

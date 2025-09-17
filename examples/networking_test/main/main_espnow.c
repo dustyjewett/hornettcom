@@ -18,6 +18,7 @@
 #include "esp_random.h"
 
 #include "espnow_hornett.h"
+#include "audio_integration.h"
 
 static const char *TAG = "HORNETT_ESPNOW_MAIN";
 
@@ -100,6 +101,7 @@ static void blink_led(const rgb_color_t* color, int count);
 static void button_task(void *pvParameters);
 static void network_test_task(void *pvParameters);
 static void status_monitor_task(void *pvParameters);
+static void audio_test_task(void *pvParameters);
 static void message_handler(const hornett_espnow_header_t *header, const uint8_t *payload, size_t payload_len);
 
 /**
@@ -246,12 +248,12 @@ static void message_handler(const hornett_espnow_header_t *header, const uint8_t
             break;
 
         case HORNETT_MSG_AUDIO_DATA:
-            // Check if this is a stress test message
-            bool is_stress_test = (payload_len >= 8);
+            // Check if this is a stress test message (legacy format)
+            bool is_stress_test = (payload_len >= 8 && payload_len != sizeof(audio_frame_payload_t));
             uint32_t stress_msg_id = 0;
             uint32_t original_timestamp = 0;
 
-            if (is_stress_test && payload_len >= 8) {
+            if (is_stress_test) {
                 memcpy(&original_timestamp, &payload[0], 4);
                 memcpy(&stress_msg_id, &payload[4], 4);
 
@@ -271,21 +273,21 @@ static void message_handler(const hornett_espnow_header_t *header, const uint8_t
                 }
                 last_stress_msg_id = stress_msg_id;
 
-            } else {
-                // Normal audio data logging
-                if (hornett_device_role == HORNETT_DEVICE_HOST) {
-                    ESP_LOGI(TAG, "📥 Received AUDIO_DATA from %s (%s) seq:%u size:%zu%s",
-                             DEVICE_NAME, device_mac_str, header->sequence, payload_len,
-                             latency_valid ? "" : "");
+            } else if (payload_len == sizeof(audio_frame_payload_t)) {
+                // Real audio frame - process with audio integration
+                esp_err_t ret = audio_integration_handle_frame((const audio_frame_payload_t*)payload, payload_len);
+                if (ret == ESP_OK) {
                     if (latency_valid) {
-                        ESP_LOGI(TAG, "🎧 HOST received audio: %zu bytes from CLIENT 0x%08X seq:%u latency:%luus",
-                                 payload_len, header->device_id, header->sequence, latency_us);
+                        ESP_LOGI(TAG, "🎧 AUDIO_FRAME from:0x%08X seq:%u latency:%luus",
+                                 header->device_id, header->sequence, latency_us);
                     }
                 } else {
-                    ESP_LOGD(TAG, "📥 Received AUDIO_DATA from %s (%s) seq:%u size:%zu%s",
-                             DEVICE_NAME, device_mac_str, header->sequence, payload_len,
-                             latency_valid ? "" : "");
+                    ESP_LOGE(TAG, "Failed to handle audio frame: %s", esp_err_to_name(ret));
                 }
+            } else {
+                // Unknown audio data format
+                ESP_LOGW(TAG, "📥 Unknown AUDIO_DATA format from:0x%08X seq:%u size:%zu",
+                         header->device_id, header->sequence, payload_len);
             }
             // blink_led(&COLOR_YELLOW, 1);  // Disabled to avoid RMT interference
             break;
@@ -551,6 +553,69 @@ static void status_monitor_task(void *pvParameters)
 }
 
 /**
+ * Audio test task - generates test tones and streams them over ESP-NOW
+ */
+static void audio_test_task(void *pvParameters)
+{
+    ESP_LOGI(TAG, "🎵 Audio test task started");
+
+    // Wait for ESP-NOW and audio systems to be ready
+    xEventGroupWaitBits(espnow_event_group,
+                       ESPNOW_READY_BIT | AUDIO_STREAMING_BIT,
+                       pdFALSE, pdTRUE, portMAX_DELAY);
+
+    ESP_LOGI(TAG, "🎵 Starting audio streaming test");
+
+    int16_t pcm_buffer[AUDIO_FRAME_SIZE_8K];
+    uint32_t frame_counter = 0;
+    float frequency = 440.0f; // A4 note (440 Hz)
+
+    while (1) {
+        // Wait for audio streaming to be enabled
+        if (!(xEventGroupGetBits(espnow_event_group) & AUDIO_STREAMING_BIT)) {
+            vTaskDelay(pdMS_TO_TICKS(100));
+            continue;
+        }
+
+        // Generate test tone (20ms frame at 8kHz = 160 samples)
+        esp_err_t ret = audio_generate_test_tone(pcm_buffer, frequency, 0.3f);
+        if (ret == ESP_OK) {
+            // Send audio frame over ESP-NOW
+            ret = audio_integration_send_frame(pcm_buffer);
+            if (ret == ESP_OK) {
+                frame_counter++;
+
+                // Log periodically to avoid spam
+                if (frame_counter % 50 == 0) { // Every ~1 second (50 * 20ms)
+                    ESP_LOGI(TAG, "🎵 Audio frames sent: %lu (%.1f Hz tone)",
+                             frame_counter, frequency);
+
+                    // Get and log audio statistics
+                    audio_stream_config_t stats;
+                    if (audio_integration_get_stats(&stats) == ESP_OK) {
+                        ESP_LOGI(TAG, "📊 Audio Stats: Sent: %lu, Received: %lu",
+                                 stats.frames_sent, stats.frames_received);
+                    }
+                }
+
+                // Change frequency occasionally for testing
+                if (frame_counter % 250 == 0) { // Every ~5 seconds
+                    frequency = (frequency == 440.0f) ? 880.0f : 440.0f; // Toggle between A4 and A5
+                    ESP_LOGI(TAG, "🎵 Changing test tone to %.1f Hz", frequency);
+                }
+            } else {
+                ESP_LOGE(TAG, "Failed to send audio frame: %s", esp_err_to_name(ret));
+            }
+        } else {
+            ESP_LOGE(TAG, "Failed to generate test tone: %s", esp_err_to_name(ret));
+        }
+
+        // 50Hz audio rate (20ms between frames) - sustainable rate based on stress test
+        vTaskDelay(pdMS_TO_TICKS(20));
+    }
+}
+
+/**
  * Main application entry point
  */
 void app_main(void)
@@ -592,6 +657,16 @@ void app_main(void)
     // Set message handler
     hornett_espnow_set_message_handler(message_handler);
 
+    // Initialize audio integration system
+    esp_err_t audio_ret = audio_integration_init(AUDIO_CODEC_G711_PCMU);
+    if (audio_ret == ESP_OK) {
+        ESP_LOGI(TAG, "✅ Audio integration initialized (G.711 μ-law)");
+        audio_integration_start();
+        xEventGroupSetBits(espnow_event_group, AUDIO_STREAMING_BIT);
+    } else {
+        ESP_LOGE(TAG, "❌ Failed to initialize audio integration: %s", esp_err_to_name(audio_ret));
+    }
+
     // Signal that ESP-NOW is ready
     xEventGroupSetBits(espnow_event_group, ESPNOW_READY_BIT);
 
@@ -602,6 +677,7 @@ void app_main(void)
     xTaskCreate(button_task, "button_task", 2048, NULL, 10, NULL);
     xTaskCreate(network_test_task, "network_test", 4096, NULL, 20, &network_test_task_handle);
     xTaskCreate(status_monitor_task, "status_monitor", 2048, NULL, 5, NULL);
+    xTaskCreate(audio_test_task, "audio_test", 4096, NULL, 15, NULL);
 
     ESP_LOGI(TAG, "💡 Visual feedback:");
     ESP_LOGI(TAG, "   - Blue: ESP-NOW initializing");
