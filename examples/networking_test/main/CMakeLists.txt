@@ -1,6 +1,14 @@
 # Main component for networking test
+# Using ESP-NOW implementation for low-latency real-time speech
+
 idf_component_register(
-    SRCS "main.c" "../../../src/network/mesh_discovery.c"
-    INCLUDE_DIRS "." "../../../src" "../../../src/network"
+    SRCS "main_espnow.c" "espnow_hornett.c"
+    INCLUDE_DIRS "."
     REQUIRES esp_wifi nvs_flash driver esp_timer esp_event led_strip efuse
+)
+
+# Define device type via compiler flags
+target_compile_definitions(${COMPONENT_LIB} PRIVATE
+    CONFIG_DEVICE_ESP32_S3_ZERO=1
+    # Host mode will be determined dynamically based on device MAC address
 )

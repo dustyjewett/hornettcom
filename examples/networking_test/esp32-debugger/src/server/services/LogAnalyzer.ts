@@ -91,7 +91,14 @@ export class LogAnalyzer {
         stats.reboots++;
       }
 
-      // Extract network statistics
+      // Extract network statistics (ESP-NOW format: "📊 Stats: Sent: X, Received: Y")
+      const espnowStatsMatch = entry.message.match(/📊 Stats: Sent: (\d+), Received: (\d+)/);
+      if (espnowStatsMatch) {
+        stats.messagesSent = parseInt(espnowStatsMatch[1]);
+        stats.messagesReceived = parseInt(espnowStatsMatch[2]);
+      }
+
+      // Legacy ESP-MESH format (for backward compatibility)
       const sentMatch = entry.message.match(/Sent:\s*(\d+)/);
       if (sentMatch) {
         stats.messagesSent = parseInt(sentMatch[1]);
@@ -102,14 +109,26 @@ export class LogAnalyzer {
         stats.messagesReceived = parseInt(receivedMatch[1]);
       }
 
-      // Extract mesh role
+      // Extract device role (ESP-NOW format)
+      if (entry.message.includes('Device role: HOST')) {
+        stats.role = 'host';
+      } else if (entry.message.includes('Device role: CLIENT')) {
+        stats.role = 'client';
+      }
+
+      // Legacy ESP-MESH role detection (for backward compatibility)
       if (entry.message.includes('Root=YES')) {
         stats.role = 'root';
       } else if (entry.message.includes('Root=NO')) {
         stats.role = 'child';
       }
 
-      // Extract connection status
+      // ESP-NOW connection status (inferred from successful message exchange)
+      if (entry.message.includes('📥 Received') || entry.message.includes('📤 Sent')) {
+        stats.connected = true;
+      }
+
+      // Legacy ESP-MESH connection status (for backward compatibility)
       if (entry.message.includes('Connected=YES')) {
         stats.connected = true;
       } else if (entry.message.includes('Connected=NO')) {
@@ -195,7 +214,7 @@ export class LogAnalyzer {
         });
       }
 
-      // Check for message delivery failures
+      // Check for message delivery failures (ESP-MESH)
       const messageFailures = logs.filter(log =>
         log.message.includes('Message send failed') ||
         log.message.includes('ESP_ERR_MESH_NO_ROUTE')
@@ -210,6 +229,61 @@ export class LogAnalyzer {
           firstOccurrence: messageFailures[0].timestamp,
           lastOccurrence: messageFailures[messageFailures.length - 1].timestamp,
           count: messageFailures.length
+        });
+      }
+
+      // Check for ESP-NOW specific issues
+      const espnowMemoryIssues = logs.filter(log =>
+        log.message.includes('ESP_ERR_ESPNOW_NO_MEM') ||
+        log.message.includes('ESP-NOW out of memory')
+      );
+
+      if (espnowMemoryIssues.length > 5) {
+        issues.push({
+          device: deviceName,
+          type: 'espnow_memory',
+          severity: 'medium',
+          description: `ESP-NOW memory exhaustion issues`,
+          firstOccurrence: espnowMemoryIssues[0].timestamp,
+          lastOccurrence: espnowMemoryIssues[espnowMemoryIssues.length - 1].timestamp,
+          count: espnowMemoryIssues.length
+        });
+      }
+
+      // Check for ESP-NOW send failures
+      const espnowSendFailures = logs.filter(log =>
+        log.message.includes('Failed to send PING') ||
+        log.message.includes('Failed to send PONG') ||
+        log.message.includes('Failed to send audio data')
+      );
+
+      if (espnowSendFailures.length > 0) {
+        issues.push({
+          device: deviceName,
+          type: 'espnow_send_failures',
+          severity: 'medium',
+          description: `ESP-NOW transmission failures`,
+          firstOccurrence: espnowSendFailures[0].timestamp,
+          lastOccurrence: espnowSendFailures[espnowSendFailures.length - 1].timestamp,
+          count: espnowSendFailures.length
+        });
+      }
+
+      // Check for RMT channel issues (LED interference)
+      const rmtIssues = logs.filter(log =>
+        log.message.includes('rmt_tx_enable') ||
+        log.message.includes('led_strip_rmt_refresh')
+      );
+
+      if (rmtIssues.length > 0) {
+        issues.push({
+          device: deviceName,
+          type: 'rmt_interference',
+          severity: 'low',
+          description: `RMT channel interference with LED control`,
+          firstOccurrence: rmtIssues[0].timestamp,
+          lastOccurrence: rmtIssues[rmtIssues.length - 1].timestamp,
+          count: rmtIssues.length
         });
       }
     }
@@ -247,19 +321,61 @@ export class LogAnalyzer {
   }
 
   private analyzeMeshHealth(logEntries: LogEntry[], issues: DeviceIssue[]) {
-    const latestStatusLogs = new Map<string, LogEntry>();
+    // For ESP-NOW: Track devices that have recent communication activity
+    const deviceCommunication = new Map<string, { sent: number; received: number; lastActivity: Date }>();
 
-    // Find latest status for each device
+    // Track all unique devices
+    const allDevices = new Set<string>();
+
+    for (const entry of logEntries) {
+      allDevices.add(entry.device);
+
+      if (!deviceCommunication.has(entry.device)) {
+        deviceCommunication.set(entry.device, { sent: 0, received: 0, lastActivity: new Date(entry.timestamp) });
+      }
+
+      const stats = deviceCommunication.get(entry.device)!;
+      stats.lastActivity = new Date(entry.timestamp);
+
+      // Count ESP-NOW activity
+      if (entry.message.includes('📤 Sent')) {
+        stats.sent++;
+      }
+      if (entry.message.includes('📥 Received')) {
+        stats.received++;
+      }
+    }
+
+    // Legacy ESP-MESH health calculation (for backward compatibility)
+    const latestStatusLogs = new Map<string, LogEntry>();
     for (const entry of logEntries) {
       if (entry.message.includes('Status: Connected=')) {
         latestStatusLogs.set(entry.device, entry);
       }
     }
 
-    const connectedDevices = Array.from(latestStatusLogs.values())
-      .filter(log => log.message.includes('Connected=YES')).length;
+    // For ESP-NOW: A device is "connected" if it has recent send/receive activity
+    const now = new Date();
+    const recentThreshold = 5 * 60 * 1000; // 5 minutes
 
-    const totalDevices = latestStatusLogs.size;
+    let connectedDevices = 0;
+    for (const [device, stats] of deviceCommunication) {
+      const timeSinceLastActivity = now.getTime() - stats.lastActivity.getTime();
+      const hasRecentActivity = timeSinceLastActivity < recentThreshold;
+      const hasCommunication = stats.sent > 0 || stats.received > 0;
+
+      if (hasRecentActivity && hasCommunication) {
+        connectedDevices++;
+      }
+    }
+
+    // Fallback to legacy ESP-MESH connected device calculation
+    if (connectedDevices === 0 && latestStatusLogs.size > 0) {
+      connectedDevices = Array.from(latestStatusLogs.values())
+        .filter(log => log.message.includes('Connected=YES')).length;
+    }
+
+    const totalDevices = Math.max(allDevices.size, latestStatusLogs.size);
 
     const rootDevices = Array.from(latestStatusLogs.values())
       .filter(log => log.message.includes('Root=YES')).length;
@@ -292,16 +408,53 @@ export class LogAnalyzer {
 
   private analyzeLatency(logEntries: LogEntry[]) {
     // Extract all latency measurements from ping/pong/heartbeat messages
-    const latencyEntries = logEntries.filter(log =>
+    // ESP-NOW latency entries (microseconds format: "latency:123us")
+    const espnowLatencyEntries = logEntries.filter(log =>
+      log.message.includes('latency:') && log.message.match(/latency:(\d+)us/)
+    );
+
+    // ESP-NOW average latency entries (format: "⏱️ Latency: Avg: 1234 µs")
+    const espnowAvgLatencyEntries = logEntries.filter(log =>
+      log.message.includes('⏱️ Latency: Avg:')
+    );
+
+    // Legacy ESP-MESH latency entries (milliseconds format: "latency:123ms")
+    const meshLatencyEntries = logEntries.filter(log =>
       log.message.includes('latency:') && log.message.match(/latency:(\d+)ms/)
     );
 
     const latencies: number[] = [];
-    for (const entry of latencyEntries) {
+
+    // Process ESP-NOW individual latency measurements (convert microseconds to milliseconds)
+    for (const entry of espnowLatencyEntries) {
+      const match = entry.message.match(/latency:(\d+)us/);
+      if (match) {
+        const latencyUs = parseInt(match[1]);
+        const latencyMs = Math.round(latencyUs / 1000); // Convert µs to ms
+        if (latencyUs >= 0) {
+          latencies.push(latencyMs);
+        }
+      }
+    }
+
+    // Process ESP-NOW average latency measurements (convert microseconds to milliseconds)
+    for (const entry of espnowAvgLatencyEntries) {
+      const match = entry.message.match(/⏱️ Latency: Avg: (\d+) µs/);
+      if (match) {
+        const latencyUs = parseInt(match[1]);
+        const latencyMs = Math.round(latencyUs / 1000); // Convert µs to ms
+        if (latencyUs >= 0) {
+          latencies.push(latencyMs);
+        }
+      }
+    }
+
+    // Process legacy ESP-MESH latency measurements (already in milliseconds)
+    for (const entry of meshLatencyEntries) {
       const match = entry.message.match(/latency:(\d+)ms/);
       if (match) {
         const latency = parseInt(match[1]);
-        if (latency >= 0) { // Only include positive latencies (negative values indicate clock sync issues)
+        if (latency >= 0) {
           latencies.push(latency);
         }
       }

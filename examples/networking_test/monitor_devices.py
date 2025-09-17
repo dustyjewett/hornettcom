@@ -10,6 +10,8 @@ import time
 import sys
 import glob
 import re
+import signal
+import atexit
 from datetime import datetime
 
 class DeviceMonitor:
@@ -43,20 +45,39 @@ class DeviceMonitor:
         self.running = False
         if self.thread:
             self.thread.join(timeout=2)
-        if self.serial_conn:
-            self.serial_conn.close()
+        if self.serial_conn and self.serial_conn.is_open:
+            try:
+                self.serial_conn.close()
+                print(f"🔌 Disconnected from {self.device_id}")
+            except Exception as e:
+                print(f"⚠️ Warning closing {self.device_id}: {e}")
 
     def _monitor_loop(self):
         while self.running:
             try:
-                if self.serial_conn.in_waiting > 0:
-                    line = self.serial_conn.readline().decode('utf-8', errors='ignore').strip()
-                    if line:
-                        self._process_line(line)
+                if self.serial_conn and self.serial_conn.is_open:
+                    if self.serial_conn.in_waiting > 0:
+                        line = self.serial_conn.readline().decode('utf-8', errors='ignore').strip()
+                        if line:
+                            self._process_line(line)
+                else:
+                    # Serial connection lost
+                    print(f"❌ Serial connection lost for {self.device_id}")
+                    break
+            except (serial.SerialException, OSError) as e:
+                print(f"❌ Serial error for {self.device_id}: {e}")
+                break
             except Exception as e:
-                print(f"❌ Error reading from {self.device_id}: {e}")
+                print(f"❌ Unexpected error reading from {self.device_id}: {e}")
                 break
             time.sleep(0.01)
+
+        # Ensure serial port is closed when loop exits
+        if self.serial_conn and self.serial_conn.is_open:
+            try:
+                self.serial_conn.close()
+            except:
+                pass
 
     def _process_line(self, line):
         timestamp = datetime.now().strftime("%H:%M:%S.%f")[:-3]
@@ -110,7 +131,35 @@ def find_esp32_devices():
 
     return esp_devices
 
+# Global monitors list for cleanup
+global_monitors = []
+
+def cleanup_monitors():
+    """Cleanup function to ensure all serial ports are closed"""
+    if global_monitors:
+        print("\n🧹 Cleaning up connections...")
+        for monitor in global_monitors:
+            try:
+                monitor.stop_monitoring()
+            except Exception as e:
+                print(f"⚠️ Error during cleanup: {e}")
+        global_monitors.clear()
+
+def signal_handler(signum, frame):
+    """Handle SIGINT (Ctrl+C) and SIGTERM signals"""
+    print(f"\n🛑 Received signal {signum}, shutting down...")
+    cleanup_monitors()
+    sys.exit(0)
+
 def main():
+    global global_monitors
+
+    # Register signal handlers
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
+    # Register cleanup function to run on exit
+    atexit.register(cleanup_monitors)
+
     print("🔍 ESP32-S3-Zero Mesh Network Monitor")
     print("=" * 50)
 
@@ -138,6 +187,9 @@ def main():
         print("❌ Failed to connect to any devices.")
         return
 
+    # Store globally for cleanup
+    global_monitors = monitors
+
     print(f"\n🎯 Monitoring {len(monitors)} device(s). Press Ctrl+C to stop.")
     print("=" * 50)
 
@@ -150,10 +202,8 @@ def main():
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print("\n\n🛑 Stopping monitor...")
-        for monitor in monitors:
-            monitor.stop_monitoring()
-        print("✅ Monitor stopped.")
+        # This will be caught by signal handler
+        pass
 
 if __name__ == "__main__":
     try:
