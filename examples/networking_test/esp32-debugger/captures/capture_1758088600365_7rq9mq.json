@@ -1,0 +1,10 @@
+{
+  "id": "capture_1758088600365_7rq9mq",
+  "name": "Test Reset Capture",
+  "startTime": "2025-09-17T05:56:40.365Z",
+  "endTime": "2025-09-17T05:57:40.369Z",
+  "status": "completed",
+  "logCount": 0,
+  "filePath": "/Users/dusty/projects/personal/hornettcom/examples/networking_test/esp32-debugger/captures/capture_1758088600365_7rq9mq.jsonl",
+  "metadataPath": "/Users/dusty/projects/personal/hornettcom/examples/networking_test/esp32-debugger/captures/capture_1758088600365_7rq9mq.json"
+}

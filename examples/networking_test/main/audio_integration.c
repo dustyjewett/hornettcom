@@ -6,6 +6,7 @@
  */
 
 #include "audio_integration.h"
+#include "metrics_json.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -297,6 +298,14 @@ esp_err_t audio_integration_handle_frame(const audio_frame_payload_t* audio_payl
              audio_payload->codec == AUDIO_CODEC_G711_PCMU ? "μ-law" : "A-law",
              audio_payload->frame_size,
              AUDIO_FRAME_SIZE_8K);
+
+    // Output JSON for frame reception tracking
+    char status_msg[128];
+    snprintf(status_msg, sizeof(status_msg), "Audio frame received: seq=%d codec=%s size=%d",
+             audio_payload->sequence,
+             audio_payload->codec == AUDIO_CODEC_G711_PCMU ? "μ-law" : "A-law",
+             audio_payload->frame_size);
+    metrics_json_output_status(status_msg, "info");
 
     // TODO: Send to DAC/I2S for playback
 

@@ -25,6 +25,7 @@ interface SocketContextType {
   devices: Device[];
   recentLogs: LogEntry[];
   isConnected: boolean;
+  isMonitoring: boolean;
 }
 
 const SocketContext = createContext<SocketContextType>({
@@ -32,6 +33,7 @@ const SocketContext = createContext<SocketContextType>({
   devices: [],
   recentLogs: [],
   isConnected: false,
+  isMonitoring: false,
 });
 
 export const useSocket = () => useContext(SocketContext);
@@ -41,6 +43,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [devices, setDevices] = useState<Device[]>([]);
   const [recentLogs, setRecentLogs] = useState<LogEntry[]>([]);
   const [isConnected, setIsConnected] = useState(false);
+  const [isMonitoring, setIsMonitoring] = useState(false);
 
   useEffect(() => {
     const newSocket = io('http://localhost:3001');
@@ -48,6 +51,11 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     newSocket.on('connect', () => {
       setIsConnected(true);
       console.log('📡 Connected to ESP32 Debugger Server');
+      // Fetch initial monitoring status
+      fetch('http://localhost:3001/api/monitoring/status')
+        .then(res => res.json())
+        .then(data => setIsMonitoring(data.isMonitoring))
+        .catch(err => console.error('Failed to fetch monitoring status:', err));
     });
 
     newSocket.on('disconnect', () => {
@@ -69,6 +77,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setRecentLogs(prev => [...prev.slice(-999), logEntry]); // Keep last 1000 logs
     });
 
+    newSocket.on('monitoring-status', (data: { isMonitoring: boolean }) => {
+      setIsMonitoring(data.isMonitoring);
+    });
+
     setSocket(newSocket);
 
     return () => {
@@ -77,7 +89,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   return (
-    <SocketContext.Provider value={{ socket, devices, recentLogs, isConnected }}>
+    <SocketContext.Provider value={{ socket, devices, recentLogs, isConnected, isMonitoring }}>
       {children}
     </SocketContext.Provider>
   );

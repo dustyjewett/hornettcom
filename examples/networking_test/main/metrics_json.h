@@ -1,0 +1,47 @@
+/**
+ * @file metrics_json.h
+ * @brief JSON structured logging for performance metrics
+ */
+
+#pragma once
+
+#include "esp_log.h"
+#include "esp_timer.h"
+#include <cJSON.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/**
+ * @brief Output JSON-formatted performance metrics
+ */
+void metrics_json_output_performance(
+    uint32_t device_id,
+    uint32_t frames_sent,
+    uint32_t frames_received,
+    uint32_t latency_us,
+    uint32_t heap_free_bytes,
+    uint32_t errors
+);
+
+/**
+ * @brief Output JSON-formatted audio frame event
+ */
+void metrics_json_output_audio_frame(
+    uint32_t device_id,
+    uint32_t sequence,
+    uint32_t latency_us
+);
+
+/**
+ * @brief Output JSON-formatted status message
+ */
+void metrics_json_output_status(
+    const char* message,
+    const char* level
+);
+
+#ifdef __cplusplus
+}
+#endif

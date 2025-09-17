@@ -666,8 +666,8 @@ export class LogAnalyzer {
               type: 'mesh_discovery_failure',
               severity,
               description,
-              firstOccurrence: degradationStart.toISOString(),
-              lastOccurrence: history[history.length - 1].timestamp.toISOString(),
+              firstOccurrence: degradationStart,
+              lastOccurrence: history[history.length - 1].timestamp,
               count: zeroDeviceStreak
             });
           }
@@ -750,8 +750,8 @@ export class LogAnalyzer {
               type: 'message_count_stagnation',
               severity,
               description,
-              firstOccurrence: stagnationStart.toISOString(),
-              lastOccurrence: lastEntry.timestamp.toISOString(),
+              firstOccurrence: stagnationStart,
+              lastOccurrence: lastEntry.timestamp,
               count: stagnantCount
             });
           }

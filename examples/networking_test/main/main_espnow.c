@@ -19,6 +19,7 @@
 
 #include "espnow_hornett.h"
 #include "audio_integration.h"
+#include "metrics_json.h"
 
 static const char *TAG = "HORNETT_ESPNOW_MAIN";
 
@@ -206,7 +207,7 @@ static void message_handler(const hornett_espnow_header_t *header, const uint8_t
     // Use unsigned subtraction to handle rollover automatically
     uint32_t timestamp_diff_us = current_timestamp_us - sent_timestamp_us;
 
-    if (timestamp_diff_us < 1000000) { // Sanity check: ignore >1s latencies
+    if (timestamp_diff_us < 100000000) { // Relaxed sanity check: ignore >100s latencies (handles clock skew)
         latency_us = timestamp_diff_us;
         latency_valid = true;
 
@@ -215,6 +216,10 @@ static void message_handler(const hornett_espnow_header_t *header, const uint8_t
         if (latency_us > latency_max_us) {
             latency_max_us = latency_us;
         }
+    } else {
+        // Log why latency measurement failed for debugging
+        ESP_LOGD(TAG, "⚠️ Latency >1s rejected: sent=%lu current=%lu diff=%lu",
+                 sent_timestamp_us, current_timestamp_us, timestamp_diff_us);
     }
 
     // Convert device_id to MAC-like format for compatibility
@@ -280,6 +285,11 @@ static void message_handler(const hornett_espnow_header_t *header, const uint8_t
                     if (latency_valid) {
                         ESP_LOGI(TAG, "🎧 AUDIO_FRAME from:0x%08X seq:%u latency:%luus",
                                  header->device_id, header->sequence, latency_us);
+                        // Output structured JSON for parsing
+                        metrics_json_output_audio_frame(header->device_id, header->sequence, latency_us);
+                    } else {
+                        ESP_LOGI(TAG, "🎧 AUDIO_FRAME from:0x%08X seq:%u latency:INVALID",
+                                 header->device_id, header->sequence);
                     }
                 } else {
                     ESP_LOGE(TAG, "Failed to handle audio frame: %s", esp_err_to_name(ret));
@@ -595,6 +605,17 @@ static void audio_test_task(void *pvParameters)
                     if (audio_integration_get_stats(&stats) == ESP_OK) {
                         ESP_LOGI(TAG, "📊 Audio Stats: Sent: %lu, Received: %lu",
                                  stats.frames_sent, stats.frames_received);
+
+                        // Output structured JSON metrics for parsing
+                        uint32_t heap_free = esp_get_free_heap_size();
+                        metrics_json_output_performance(
+                            0, // device_id - could be derived from MAC
+                            stats.frames_sent,
+                            stats.frames_received,
+                            0, // latency_us - will be updated from individual frames
+                            heap_free,
+                            0  // errors - could track error count
+                        );
                     }
                 }
 

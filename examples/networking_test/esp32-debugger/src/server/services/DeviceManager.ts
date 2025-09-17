@@ -351,18 +351,18 @@ export class DeviceManager {
 
       // ESP32 reset sequence using DTR/RTS control lines
       // DTR and RTS are active-low signals (True = 0V, False = VCC)
-
-      // Step 1: Put ESP32 into reset (EN=0, GPIO0=1 for normal boot)
       // DTR controls EN pin (reset), RTS controls GPIO0 (boot mode)
+
+      // Simple reset: just pulse the DTR line briefly
+      // Keep RTS false throughout to ensure normal boot mode (GPIO0=1)
+
+      // Step 1: Assert reset briefly
       await this.setControlLines(port, { dtr: true, rts: false });
-      await this.delay(100); // Hold reset for 100ms
+      await this.delay(50); // Brief reset pulse
 
-      // Step 2: Release reset for normal boot (EN=1, GPIO0=1)
-      await this.setControlLines(port, { dtr: false, rts: true });
-      await this.delay(50); // Brief delay for stable boot
-
-      // Step 3: Release all control lines to normal state
+      // Step 2: Release reset and allow normal boot
       await this.setControlLines(port, { dtr: false, rts: false });
+      await this.delay(200); // Give more time for boot to complete
 
       console.log(`✅ Successfully reset device: ${deviceName}`);
 
