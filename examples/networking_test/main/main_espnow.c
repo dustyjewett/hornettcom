@@ -462,7 +462,7 @@ static void network_test_task(void *pvParameters)
         }
 
         // STRESS TEST MODE: Maximum throughput testing
-        static bool stress_test_mode = true; // Enable for capability testing
+        static bool stress_test_mode = false; // Disabled for audio streaming testing
 
         if (stress_test_mode) {
             // High-frequency data transmission for stress testing
