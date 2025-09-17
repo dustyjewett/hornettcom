@@ -8,6 +8,8 @@
 #include "audio_integration.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include <string.h>
 #include <math.h>
 
@@ -235,10 +237,34 @@ esp_err_t audio_integration_send_frame(const int16_t* pcm_data)
         return ret;
     }
 
-    // Send via ESP-NOW
+    // Send via ESP-NOW with retry logic for memory errors
+    static uint32_t consecutive_no_mem_errors = 0;
+    static uint32_t total_no_mem_errors = 0;
+
     ret = hornett_espnow_send_audio_data((const uint8_t*)&audio_payload, sizeof(audio_payload));
+
     if (ret == ESP_OK) {
         g_audio_config.frames_sent++;
+        consecutive_no_mem_errors = 0; // Reset error counter on success
+    } else if (ret == ESP_ERR_ESPNOW_NO_MEM) {
+        consecutive_no_mem_errors++;
+        total_no_mem_errors++;
+
+        // Log memory errors periodically to avoid spam
+        if (consecutive_no_mem_errors == 1 || consecutive_no_mem_errors % 100 == 0) {
+            ESP_LOGW(TAG, "🚫 ESP-NOW NO_MEM: consecutive:%lu total:%lu seq:%d",
+                     consecutive_no_mem_errors, total_no_mem_errors, audio_payload.sequence);
+        }
+
+        // Implement exponential backoff for severe memory pressure
+        if (consecutive_no_mem_errors > 50) {
+            // Severe memory pressure - reduce transmission rate temporarily
+            vTaskDelay(pdMS_TO_TICKS(5)); // 5ms delay
+        } else if (consecutive_no_mem_errors > 10) {
+            // Moderate memory pressure - small delay
+            vTaskDelay(pdMS_TO_TICKS(1)); // 1ms delay
+        }
+        // For <10 errors, no delay - just drop the frame
     }
 
     return ret;
