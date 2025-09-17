@@ -35,7 +35,7 @@ void metrics_json_output_performance(
     cJSON_AddNumberToObject(json, "heap_free_bytes", heap_free_bytes);
     cJSON_AddNumberToObject(json, "errors", errors);
 
-    char *json_string = cJSON_Print(json);
+    char *json_string = cJSON_PrintUnformatted(json);
     if (json_string != NULL) {
         // Output as structured log with JSON prefix for easy parsing
         ESP_LOGI(TAG, "JSON_METRICS:%s", json_string);
@@ -62,7 +62,7 @@ void metrics_json_output_audio_frame(
     cJSON_AddNumberToObject(json, "sequence", sequence);
     cJSON_AddNumberToObject(json, "latency_us", latency_us);
 
-    char *json_string = cJSON_Print(json);
+    char *json_string = cJSON_PrintUnformatted(json);
     if (json_string != NULL) {
         ESP_LOGI(TAG, "JSON_AUDIO:%s", json_string);
         free(json_string);
@@ -86,7 +86,7 @@ void metrics_json_output_status(
     cJSON_AddStringToObject(json, "message", message ? message : "");
     cJSON_AddStringToObject(json, "level", level ? level : "info");
 
-    char *json_string = cJSON_Print(json);
+    char *json_string = cJSON_PrintUnformatted(json);
     if (json_string != NULL) {
         ESP_LOGI(TAG, "JSON_STATUS:%s", json_string);
         free(json_string);
