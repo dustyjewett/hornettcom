@@ -4,20 +4,67 @@ import { Server } from 'socket.io';
 import { FileManager } from './FileManager';
 import { LogEntry, Device, DeviceStatus } from '../types';
 
+interface ResetResult {
+  device: string;
+  success: boolean;
+  error?: string;
+  skipped?: boolean;
+  reason?: string;
+}
+
 export class DeviceManager {
   private devices: Map<string, Device> = new Map();
   private fileManager = new FileManager();
-  private activeCaptures: Map<string, NodeJS.Timer> = new Map();
+  private activeCaptures: Map<string, NodeJS.Timeout> = new Map();
+  private isMonitoring: boolean = false;
+  private scanInterval: NodeJS.Timeout | null = null;
 
   constructor(private io: Server) {}
 
   async initialize() {
-    await this.scanDevices();
-    // Rescan every 10 seconds
-    setInterval(() => this.scanDevices(), 10000);
+    this.startMonitoring();
+  }
+
+  startMonitoring() {
+    if (this.isMonitoring) return;
+
+    this.isMonitoring = true;
+    this.scanDevices();
+    this.scanInterval = setInterval(() => this.scanDevices(), 10000);
+    this.io.emit('monitoring-status', { isMonitoring: true });
+    console.log('🔍 Started device monitoring');
+  }
+
+  stopMonitoring() {
+    if (!this.isMonitoring) return;
+
+    this.isMonitoring = false;
+
+    if (this.scanInterval) {
+      clearInterval(this.scanInterval);
+      this.scanInterval = null;
+    }
+
+    // Close all existing connections
+    for (const device of this.devices.values()) {
+      if (device.port && device.port.isOpen) {
+        device.port.close();
+      }
+    }
+
+    this.devices.clear();
+    this.io.emit('devices', []);
+    this.io.emit('monitoring-status', { isMonitoring: false });
+    console.log('⏸️ Stopped device monitoring');
+  }
+
+  getMonitoringStatus() {
+    return this.isMonitoring;
   }
 
   private async scanDevices() {
+    if (!this.isMonitoring) return;
+
     try {
       const ports = await SerialPort.list();
       const esp32Ports = ports.filter(port =>
@@ -182,7 +229,25 @@ export class DeviceManager {
     }
   }
 
-  startCapture(name: string, durationMinutes?: number): string {
+  async startCapture(name: string, durationMinutes?: number): Promise<string> {
+    // Reset all connected ESP32 devices before starting capture
+    console.log('🔄 Resetting all ESP32 devices before capture...');
+    const resetResults = await this.resetAllDevices();
+
+    // Log reset results
+    const successCount = resetResults.filter(r => r.success).length;
+    const failCount = resetResults.filter(r => !r.success && !r.skipped).length;
+    const skipCount = resetResults.filter(r => r.skipped).length;
+
+    console.log(`🔄 Reset summary: ${successCount} successful, ${failCount} failed, ${skipCount} skipped`);
+    this.io.emit('device-reset-summary', {
+      total: resetResults.length,
+      successful: successCount,
+      failed: failCount,
+      skipped: skipCount,
+      results: resetResults
+    });
+
     const captureId = this.fileManager.createCapture(name);
 
     if (durationMinutes) {
@@ -227,6 +292,140 @@ export class DeviceManager {
   // Get active capture IDs for shutdown
   getActiveCaptures() {
     return Array.from(this.activeCaptures.keys());
+  }
+
+  // ESP32 Reset functionality
+  async resetAllDevices(): Promise<ResetResult[]> {
+    const connectedDevices = Array.from(this.devices.values()).filter(
+      device => device.status === 'connected' && device.port && device.port.isOpen
+    );
+
+    console.log(`🔄 Found ${connectedDevices.length} connected devices to reset`);
+
+    if (connectedDevices.length === 0) {
+      return [];
+    }
+
+    // Reset all devices in parallel with timeout
+    const resetPromises = connectedDevices.map(device => this.resetSingleDevice(device));
+
+    // Wait for all reset operations with a global timeout
+    try {
+      const results = await Promise.allSettled(resetPromises);
+      return results.map((result, index) => {
+        if (result.status === 'fulfilled') {
+          return result.value;
+        } else {
+          return {
+            device: connectedDevices[index].name,
+            success: false,
+            error: `Reset timeout or promise rejection: ${result.reason}`
+          };
+        }
+      });
+    } catch (error) {
+      console.error('Error during parallel device reset:', error);
+      return connectedDevices.map(device => ({
+        device: device.name,
+        success: false,
+        error: `Reset operation failed: ${error}`
+      }));
+    }
+  }
+
+  private async resetSingleDevice(device: Device): Promise<ResetResult> {
+    const deviceName = device.name;
+    const port = device.port;
+
+    if (!port || !port.isOpen) {
+      return {
+        device: deviceName,
+        success: false,
+        skipped: true,
+        reason: 'Device port is not open'
+      };
+    }
+
+    try {
+      console.log(`🔄 Resetting device: ${deviceName}`);
+
+      // ESP32 reset sequence using DTR/RTS control lines
+      // DTR and RTS are active-low signals (True = 0V, False = VCC)
+
+      // Step 1: Put ESP32 into reset (EN=0, GPIO0=1 for normal boot)
+      // DTR controls EN pin (reset), RTS controls GPIO0 (boot mode)
+      await this.setControlLines(port, { dtr: true, rts: false });
+      await this.delay(100); // Hold reset for 100ms
+
+      // Step 2: Release reset for normal boot (EN=1, GPIO0=1)
+      await this.setControlLines(port, { dtr: false, rts: true });
+      await this.delay(50); // Brief delay for stable boot
+
+      // Step 3: Release all control lines to normal state
+      await this.setControlLines(port, { dtr: false, rts: false });
+
+      console.log(`✅ Successfully reset device: ${deviceName}`);
+
+      // Broadcast reset success to connected clients
+      this.io.emit('device-reset', {
+        device: deviceName,
+        path: device.path,
+        success: true,
+        timestamp: new Date()
+      });
+
+      return {
+        device: deviceName,
+        success: true
+      };
+
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.error(`❌ Failed to reset device ${deviceName}:`, errorMessage);
+
+      // Broadcast reset failure to connected clients
+      this.io.emit('device-reset', {
+        device: deviceName,
+        path: device.path,
+        success: false,
+        error: errorMessage,
+        timestamp: new Date()
+      });
+
+      return {
+        device: deviceName,
+        success: false,
+        error: errorMessage
+      };
+    }
+  }
+
+  private setControlLines(port: SerialPort, signals: { dtr?: boolean; rts?: boolean }): Promise<void> {
+    return new Promise((resolve, reject) => {
+      // Use a timeout to prevent hanging on unresponsive devices
+      const timeout = setTimeout(() => {
+        reject(new Error('Control line operation timeout (5s)'));
+      }, 5000);
+
+      port.set(signals, (error) => {
+        clearTimeout(timeout);
+        if (error) {
+          reject(new Error(`Failed to set control lines: ${error.message}`));
+        } else {
+          resolve();
+        }
+      });
+    });
+  }
+
+  private delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  // Manual reset endpoint - can be called independently
+  async resetDevices(): Promise<ResetResult[]> {
+    console.log('🔄 Manual reset requested for all devices');
+    return this.resetAllDevices();
   }
 
   // Cleanup method for graceful shutdown

@@ -33,6 +33,28 @@ app.get('/api/devices', (req, res) => {
   res.json(deviceManager.getDevices());
 });
 
+app.get('/api/monitoring/status', (req, res) => {
+  res.json({
+    isMonitoring: deviceManager.getMonitoringStatus()
+  });
+});
+
+app.post('/api/monitoring/start', (req, res) => {
+  deviceManager.startMonitoring();
+  res.json({
+    success: true,
+    isMonitoring: deviceManager.getMonitoringStatus()
+  });
+});
+
+app.post('/api/monitoring/stop', (req, res) => {
+  deviceManager.stopMonitoring();
+  res.json({
+    success: true,
+    isMonitoring: deviceManager.getMonitoringStatus()
+  });
+});
+
 app.get('/api/captures', (req, res) => {
   fileManager.refreshCaptures();
   res.json(fileManager.getCaptures());
@@ -69,15 +91,53 @@ app.get('/api/captures/:id/analysis', async (req, res) => {
   }
 });
 
-app.post('/api/captures/start', (req, res) => {
-  const { name, duration } = req.body;
-  const captureId = deviceManager.startCapture(name, duration);
-  res.json({ captureId });
+app.post('/api/captures/start', async (req, res) => {
+  try {
+    const { name, duration } = req.body;
+    const captureId = await deviceManager.startCapture(name, duration);
+    res.json({ captureId });
+  } catch (error) {
+    console.error('Failed to start capture:', error);
+    res.status(500).json({
+      error: 'Failed to start capture',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
 });
 
 app.post('/api/captures/:id/stop', (req, res) => {
   deviceManager.stopCapture(req.params.id);
   res.json({ success: true });
+});
+
+app.post('/api/devices/reset', async (req, res) => {
+  try {
+    console.log('🔄 Manual device reset requested via API');
+    const resetResults = await deviceManager.resetDevices();
+
+    const successCount = resetResults.filter(r => r.success).length;
+    const failCount = resetResults.filter(r => !r.success && !r.skipped).length;
+    const skipCount = resetResults.filter(r => r.skipped).length;
+
+    res.json({
+      success: true,
+      message: `Reset completed: ${successCount} successful, ${failCount} failed, ${skipCount} skipped`,
+      summary: {
+        total: resetResults.length,
+        successful: successCount,
+        failed: failCount,
+        skipped: skipCount
+      },
+      results: resetResults
+    });
+  } catch (error) {
+    console.error('Device reset failed:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Device reset operation failed',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
 });
 
 app.get('/api/captures/:id/logs', (req, res) => {

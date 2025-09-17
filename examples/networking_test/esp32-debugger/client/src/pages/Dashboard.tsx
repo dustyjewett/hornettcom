@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSocket } from '../contexts/SocketContext';
 import DeviceCard from '../components/DeviceCard';
 import LogViewer from '../components/LogViewer';
-import { Play, Square, Wifi, WifiOff, Search, Scroll } from 'lucide-react';
+import { Play, Square, Wifi, WifiOff, Search, Scroll, Power, PowerOff, RotateCcw } from 'lucide-react';
 
 const Dashboard = () => {
-  const { devices, recentLogs, isConnected } = useSocket();
+  const { devices, recentLogs, isConnected, isMonitoring, socket } = useSocket();
   const [isCapturing, setIsCapturing] = useState(false);
   const [currentCaptureId, setCurrentCaptureId] = useState<string | null>(null);
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetStatus, setResetStatus] = useState<{message: string; type: 'success' | 'error' | 'info'} | null>(null);
 
   const handleStartCapture = async () => {
     try {
@@ -49,6 +51,83 @@ const Dashboard = () => {
     }
   };
 
+  const handleToggleMonitoring = async () => {
+    try {
+      const endpoint = isMonitoring ? 'stop' : 'start';
+      const response = await fetch(`http://localhost:3001/api/monitoring/${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log(`✅ Monitoring ${endpoint === 'start' ? 'started' : 'stopped'}:`, result.isMonitoring);
+      }
+    } catch (error) {
+      console.error('❌ Failed to toggle monitoring:', error);
+    }
+  };
+
+  const handleManualReset = async () => {
+    if (isResetting) return;
+
+    setIsResetting(true);
+    setResetStatus({ message: 'Resetting ESP32 devices...', type: 'info' });
+
+    try {
+      const response = await fetch('http://localhost:3001/api/devices/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        setResetStatus({
+          message: result.message,
+          type: 'success'
+        });
+        console.log('✅ Manual reset completed:', result);
+      } else {
+        const error = await response.json();
+        setResetStatus({
+          message: `Reset failed: ${error.details || 'Unknown error'}`,
+          type: 'error'
+        });
+      }
+    } catch (error) {
+      console.error('❌ Failed to reset devices:', error);
+      setResetStatus({
+        message: 'Failed to reset devices: Network error',
+        type: 'error'
+      });
+    } finally {
+      setIsResetting(false);
+      // Clear status message after 5 seconds
+      setTimeout(() => setResetStatus(null), 5000);
+    }
+  };
+
+  // Listen for socket events related to device resets
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleDeviceReset = (data: { device: string; success: boolean; error?: string }) => {
+      console.log(`🔄 Device reset event:`, data);
+    };
+
+    const handleResetSummary = (data: { total: number; successful: number; failed: number; skipped: number }) => {
+      console.log(`🔄 Reset summary:`, data);
+    };
+
+    socket.on('device-reset', handleDeviceReset);
+    socket.on('device-reset-summary', handleResetSummary);
+
+    return () => {
+      socket.off('device-reset', handleDeviceReset);
+      socket.off('device-reset-summary', handleResetSummary);
+    };
+  }, [socket]);
+
   return (
     <div className="flex flex-col h-full bg-slate-50">
       {/* Header */}
@@ -61,7 +140,7 @@ const Dashboard = () => {
             </p>
           </div>
 
-          <div className="flex items-center space-x-6">
+          <div className="flex items-center space-x-4">
             <div className="flex items-center bg-slate-100 px-4 py-2 rounded-full">
               {isConnected ? (
                 <Wifi className="w-4 h-4 mr-2 text-green-600" />
@@ -72,6 +151,46 @@ const Dashboard = () => {
                 {isConnected ? 'Connected' : 'Disconnected'}
               </span>
             </div>
+
+            <button
+              onClick={handleToggleMonitoring}
+              className={`flex items-center px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 shadow-sm ${
+                isMonitoring
+                  ? 'bg-green-600 text-white hover:bg-green-700 hover:shadow-md'
+                  : 'bg-gray-600 text-white hover:bg-gray-700 hover:shadow-md'
+              }`}
+              title={isMonitoring ? 'Stop serial monitoring (allows device flashing)' : 'Start serial monitoring'}
+            >
+              {isMonitoring ? (
+                <>
+                  <Power className="w-4 h-4 mr-2" />
+                  Stop Monitor
+                </>
+              ) : (
+                <>
+                  <PowerOff className="w-4 h-4 mr-2" />
+                  Start Monitor
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={handleManualReset}
+              disabled={isResetting || !isMonitoring || devices.length === 0}
+              className={`flex items-center px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 shadow-sm ${
+                isResetting || !isMonitoring || devices.length === 0
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-orange-600 text-white hover:bg-orange-700 hover:shadow-md'
+              }`}
+              title={
+                !isMonitoring ? 'Start monitoring to reset devices' :
+                devices.length === 0 ? 'No devices connected' :
+                'Reset all connected ESP32 devices'
+              }
+            >
+              <RotateCcw className={`w-4 h-4 mr-2 ${isResetting ? 'animate-spin' : ''}`} />
+              {isResetting ? 'Resetting...' : 'Reset Devices'}
+            </button>
 
             <button
               onClick={isCapturing ? handleStopCapture : handleStartCapture}
@@ -97,6 +216,20 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {/* Reset Status Message */}
+      {resetStatus && (
+        <div className={`mx-6 mt-4 p-4 rounded-lg border ${
+          resetStatus.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' :
+          resetStatus.type === 'error' ? 'bg-red-50 border-red-200 text-red-800' :
+          'bg-blue-50 border-blue-200 text-blue-800'
+        }`}>
+          <div className="flex items-center">
+            <RotateCcw className="w-4 h-4 mr-2" />
+            <span className="font-medium">{resetStatus.message}</span>
+          </div>
+        </div>
+      )}
+
       {/* Main Content */}
       <div className="flex-1 p-6 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
@@ -116,7 +249,17 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {devices.length === 0 ? (
+            {!isMonitoring ? (
+              <div className="text-center py-12">
+                <div className="p-4 bg-yellow-100 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                  <PowerOff className="w-8 h-8 text-yellow-600" />
+                </div>
+                <h4 className="text-lg font-medium text-slate-900 mb-2">Monitoring Disabled</h4>
+                <p className="text-slate-500 text-sm">
+                  Serial monitoring is stopped - safe to flash devices
+                </p>
+              </div>
+            ) : devices.length === 0 ? (
               <div className="text-center py-12">
                 <div className="p-4 bg-slate-100 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
                   <Search className="w-8 h-8 text-slate-400" />
