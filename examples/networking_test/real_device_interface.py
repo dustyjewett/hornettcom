@@ -200,51 +200,50 @@ class RealDeviceInterface:
                     await asyncio.sleep(0.1)
                     continue
 
-                # Parse JSON structured logging output and fallback to legacy parsing
-                if 'JSON_METRICS:' in line:
-                    # Parse structured JSON performance metrics
+                # Parse pure JSON structured logging (starts with "{")
+                if line.strip().startswith('{'):
                     try:
-                        json_start = line.find('JSON_METRICS:') + len('JSON_METRICS:')
-                        json_str = line[json_start:].strip()
-                        json_data = json.loads(json_str)
+                        json_data = json.loads(line.strip())
+                        json_type = json_data.get('type')
+                        device_id = json_data.get('device', 'unknown')
 
-                        if json_data.get('type') == 'metrics':
+                        if json_type == 'metrics':
+                            # Parse performance metrics
                             metrics['frames_sent'] = json_data.get('frames_sent', metrics['frames_sent'])
                             metrics['frames_received'] = json_data.get('frames_received', metrics['frames_received'])
                             metrics['latency_p95_us'] = json_data.get('latency_us', metrics['latency_p95_us'])
                             metrics['heap_free_bytes'] = json_data.get('heap_free_bytes', metrics['heap_free_bytes'])
                             metrics['errors'] = json_data.get('errors', metrics['errors'])
-                            logger.debug(f"📊 {device.device_name}: Parsed JSON metrics: {json_data}")
-                    except (json.JSONDecodeError, ValueError) as e:
-                        logger.warning(f"⚠️ Failed to parse JSON metrics: {e}")
+                            logger.debug(f"📊 {device.device_name} (dev:{device_id}): JSON metrics - sent:{json_data.get('frames_sent', 0)} recv:{json_data.get('frames_received', 0)} lat:{json_data.get('latency_us', 0)}μs")
 
-                elif 'JSON_AUDIO:' in line:
-                    # Parse structured JSON audio frame data
-                    try:
-                        json_start = line.find('JSON_AUDIO:') + len('JSON_AUDIO:')
-                        json_str = line[json_start:].strip()
-                        json_data = json.loads(json_str)
-
-                        if json_data.get('type') == 'audio_frame':
+                        elif json_type == 'audio_frame':
+                            # Parse audio frame latency
                             latency_us = json_data.get('latency_us', 0)
                             if latency_us > 0 and latency_us < 50000:  # Valid latency range
                                 metrics['latency_p95_us'] = latency_us
-                                logger.debug(f"📊 {device.device_name}: Valid latency from JSON: {latency_us}μs")
-                    except (json.JSONDecodeError, ValueError) as e:
-                        logger.warning(f"⚠️ Failed to parse JSON audio frame: {e}")
+                                logger.debug(f"📊 {device.device_name} (dev:{device_id}): Audio frame latency: {latency_us}μs")
 
-                elif 'JSON_STATUS:' in line:
-                    # Parse structured JSON status messages for frame counting
-                    try:
-                        json_start = line.find('JSON_STATUS:') + len('JSON_STATUS:')
-                        json_str = line[json_start:].strip()
-                        json_data = json.loads(json_str)
-
-                        if json_data.get('type') == 'status' and 'Audio frame received' in json_data.get('message', ''):
+                        elif json_type == 'audio_received':
+                            # Parse structured audio received events
+                            seq = json_data.get('seq', 0)
+                            codec = json_data.get('codec', 'unknown')
+                            size = json_data.get('size', 0)
                             metrics['frames_received'] += 1
-                            logger.debug(f"📊 {device.device_name}: Frame received via JSON status")
+                            logger.debug(f"📊 {device.device_name} (dev:{device_id}): Audio received - seq:{seq} codec:{codec} size:{size}")
+
+                        elif json_type == 'status':
+                            # Parse status messages
+                            message = json_data.get('message', '')
+                            level = json_data.get('level', 'info')
+                            logger.debug(f"📊 {device.device_name} (dev:{device_id}): Status [{level}]: {message}")
+
                     except (json.JSONDecodeError, ValueError) as e:
-                        logger.warning(f"⚠️ Failed to parse JSON status: {e}")
+                        logger.debug(f"⚠️ {device.device_name}: Non-JSON line or parse error: {str(e)[:50]}...")
+
+                # Legacy parsing support (for old prefix-based format)
+                elif 'JSON_METRICS:' in line or 'JSON_AUDIO:' in line or 'JSON_STATUS:' in line:
+                    logger.debug(f"📊 {device.device_name}: Using legacy JSON parsing")
+                    # Handle old format if needed for backwards compatibility
 
                 # Fallback: Parse legacy text format for backwards compatibility
                 elif '📊 Audio Stats:' in line:

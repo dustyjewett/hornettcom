@@ -35,11 +35,22 @@ void metrics_json_output_audio_frame(
 );
 
 /**
- * @brief Output JSON-formatted status message
+ * @brief Output JSON-formatted status message with structured data
  */
 void metrics_json_output_status(
+    uint32_t device_id,
     const char* message,
     const char* level
+);
+
+/**
+ * @brief Output JSON-formatted audio frame received event
+ */
+void metrics_json_output_audio_received(
+    uint32_t device_id,
+    uint32_t sequence,
+    const char* codec,
+    uint32_t frame_size
 );
 
 #ifdef __cplusplus

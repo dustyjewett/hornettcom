@@ -21,14 +21,13 @@ void metrics_json_output_performance(
 ) {
     cJSON *json = cJSON_CreateObject();
     if (json == NULL) {
-        ESP_LOGE(TAG, "Failed to create JSON object for performance metrics");
         return;
     }
 
     // Add structured metrics data
     cJSON_AddStringToObject(json, "type", "metrics");
     cJSON_AddNumberToObject(json, "timestamp", (double)esp_timer_get_time());
-    cJSON_AddNumberToObject(json, "device_id", device_id);
+    cJSON_AddNumberToObject(json, "device", device_id);
     cJSON_AddNumberToObject(json, "frames_sent", frames_sent);
     cJSON_AddNumberToObject(json, "frames_received", frames_received);
     cJSON_AddNumberToObject(json, "latency_us", latency_us);
@@ -37,8 +36,8 @@ void metrics_json_output_performance(
 
     char *json_string = cJSON_PrintUnformatted(json);
     if (json_string != NULL) {
-        // Output as structured log with JSON prefix for easy parsing
-        ESP_LOGI(TAG, "JSON_METRICS:%s", json_string);
+        // Output pure JSON starting with {
+        printf("%s\n", json_string);
         free(json_string);
     }
 
@@ -52,19 +51,18 @@ void metrics_json_output_audio_frame(
 ) {
     cJSON *json = cJSON_CreateObject();
     if (json == NULL) {
-        ESP_LOGE(TAG, "Failed to create JSON object for audio frame");
         return;
     }
 
     cJSON_AddStringToObject(json, "type", "audio_frame");
     cJSON_AddNumberToObject(json, "timestamp", (double)esp_timer_get_time());
-    cJSON_AddNumberToObject(json, "from_device_id", device_id);
+    cJSON_AddNumberToObject(json, "device", device_id);
     cJSON_AddNumberToObject(json, "sequence", sequence);
     cJSON_AddNumberToObject(json, "latency_us", latency_us);
 
     char *json_string = cJSON_PrintUnformatted(json);
     if (json_string != NULL) {
-        ESP_LOGI(TAG, "JSON_AUDIO:%s", json_string);
+        printf("%s\n", json_string);
         free(json_string);
     }
 
@@ -72,23 +70,51 @@ void metrics_json_output_audio_frame(
 }
 
 void metrics_json_output_status(
+    uint32_t device_id,
     const char* message,
     const char* level
 ) {
     cJSON *json = cJSON_CreateObject();
     if (json == NULL) {
-        ESP_LOGE(TAG, "Failed to create JSON object for status");
         return;
     }
 
     cJSON_AddStringToObject(json, "type", "status");
     cJSON_AddNumberToObject(json, "timestamp", (double)esp_timer_get_time());
+    cJSON_AddNumberToObject(json, "device", device_id);
     cJSON_AddStringToObject(json, "message", message ? message : "");
     cJSON_AddStringToObject(json, "level", level ? level : "info");
 
     char *json_string = cJSON_PrintUnformatted(json);
     if (json_string != NULL) {
-        ESP_LOGI(TAG, "JSON_STATUS:%s", json_string);
+        printf("%s\n", json_string);
+        free(json_string);
+    }
+
+    cJSON_Delete(json);
+}
+
+void metrics_json_output_audio_received(
+    uint32_t device_id,
+    uint32_t sequence,
+    const char* codec,
+    uint32_t frame_size
+) {
+    cJSON *json = cJSON_CreateObject();
+    if (json == NULL) {
+        return;
+    }
+
+    cJSON_AddStringToObject(json, "type", "audio_received");
+    cJSON_AddNumberToObject(json, "timestamp", (double)esp_timer_get_time());
+    cJSON_AddNumberToObject(json, "device", device_id);
+    cJSON_AddNumberToObject(json, "seq", sequence);
+    cJSON_AddStringToObject(json, "codec", codec ? codec : "unknown");
+    cJSON_AddNumberToObject(json, "size", frame_size);
+
+    char *json_string = cJSON_PrintUnformatted(json);
+    if (json_string != NULL) {
+        printf("%s\n", json_string);
         free(json_string);
     }
 

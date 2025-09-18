@@ -299,13 +299,18 @@ esp_err_t audio_integration_handle_frame(const audio_frame_payload_t* audio_payl
              audio_payload->frame_size,
              AUDIO_FRAME_SIZE_8K);
 
-    // Output JSON for frame reception tracking
-    char status_msg[128];
-    snprintf(status_msg, sizeof(status_msg), "Audio frame received: seq=%d codec=%s size=%d",
-             audio_payload->sequence,
-             audio_payload->codec == AUDIO_CODEC_G711_PCMU ? "μ-law" : "A-law",
-             audio_payload->frame_size);
-    metrics_json_output_status(status_msg, "info");
+    // Get device ID for JSON logging
+    uint8_t mac_addr[6];
+    esp_wifi_get_mac(ESP_IF_WIFI_STA, mac_addr);
+    uint32_t device_id = (mac_addr[4] << 8) | mac_addr[5];
+
+    // Output structured JSON for frame reception
+    metrics_json_output_audio_received(
+        device_id,
+        audio_payload->sequence,
+        audio_payload->codec == AUDIO_CODEC_G711_PCMU ? "μ-law" : "A-law",
+        audio_payload->frame_size
+    );
 
     // Output periodic JSON_METRICS for receiving devices (every 50 frames)
     static uint32_t recv_frame_counter = 0;
@@ -314,10 +319,8 @@ esp_err_t audio_integration_handle_frame(const audio_frame_payload_t* audio_payl
         // Get current audio stats
         audio_stream_config_t stats = g_audio_config;
 
-        // Get device MAC address for device ID
-        uint8_t mac_addr[6];
-        esp_wifi_get_mac(ESP_IF_WIFI_STA, mac_addr);
-        uint32_t device_id = (mac_addr[4] << 8) | mac_addr[5]; // Use last 2 bytes as device ID
+        // Use device ID calculated above
+        // (device_id already calculated from MAC address)
 
         uint32_t heap_free = esp_get_free_heap_size();
 
