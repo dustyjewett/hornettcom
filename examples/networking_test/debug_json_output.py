@@ -37,7 +37,7 @@ async def debug_json_output():
         print("=" * 60)
 
         start_time = time.time()
-        while time.time() - start_time < 30:  # Listen for 30 seconds
+        while time.time() - start_time < 20:  # Listen for 20 seconds
             if ser.in_waiting > 0:
                 line = ser.readline().decode('utf-8', errors='ignore').strip()
                 if line:
@@ -56,8 +56,13 @@ async def debug_json_output():
                                 break
                         print("-" * 40)
                     else:
-                        # Show regular logs briefly
-                        print(f"📝 {line}")
+                        # Show regular logs - especially debug messages
+                        if 'STATUS_MONITOR' in line:
+                            print(f"🔍 STATUS_DEBUG: {line}")
+                        elif 'METRICS_JSON' in line and 'JSON_' not in line:
+                            print(f"🔍 METRICS_DEBUG: {line}")
+                        elif len(line) < 200:  # Show shorter lines
+                            print(f"📝 {line}")
             else:
                 await asyncio.sleep(0.1)
 

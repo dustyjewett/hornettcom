@@ -307,6 +307,33 @@ esp_err_t audio_integration_handle_frame(const audio_frame_payload_t* audio_payl
              audio_payload->frame_size);
     metrics_json_output_status(status_msg, "info");
 
+    // Output periodic JSON_METRICS for receiving devices (every 50 frames)
+    static uint32_t recv_frame_counter = 0;
+    recv_frame_counter++;
+    if (recv_frame_counter % 50 == 0) {
+        // Get current audio stats
+        audio_stream_config_t stats = g_audio_config;
+
+        // Get device MAC address for device ID
+        uint8_t mac_addr[6];
+        esp_wifi_get_mac(ESP_IF_WIFI_STA, mac_addr);
+        uint32_t device_id = (mac_addr[4] << 8) | mac_addr[5]; // Use last 2 bytes as device ID
+
+        uint32_t heap_free = esp_get_free_heap_size();
+
+        ESP_LOGI(TAG, "📊 Recv Stats: Sent: %lu, Received: %lu (every 50 recv frames)",
+                 stats.frames_sent, stats.frames_received);
+
+        metrics_json_output_performance(
+            device_id,
+            stats.frames_sent,
+            stats.frames_received,
+            0, // latency_us - receiving devices don't track sending latency
+            heap_free,
+            0  // errors
+        );
+    }
+
     // TODO: Send to DAC/I2S for playback
 
     return ESP_OK;

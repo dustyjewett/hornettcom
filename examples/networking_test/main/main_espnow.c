@@ -9,6 +9,7 @@
 #include <string.h>
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "esp_wifi.h"
 #include "nvs_flash.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -93,6 +94,7 @@ static uint32_t messages_received = 0;
 static uint32_t latency_samples = 0;
 static uint32_t latency_sum_us = 0;
 static uint32_t latency_max_us = 0;
+static uint32_t latest_latency_us = 0;  // Most recent valid latency measurement
 
 // Function prototypes
 static void setup_gpio(void);
@@ -285,6 +287,8 @@ static void message_handler(const hornett_espnow_header_t *header, const uint8_t
                     if (latency_valid) {
                         ESP_LOGI(TAG, "🎧 AUDIO_FRAME from:0x%08X seq:%u latency:%luus",
                                  header->device_id, header->sequence, latency_us);
+                        // Store latest valid latency for periodic metrics
+                        latest_latency_us = latency_us;
                         // Output structured JSON for parsing
                         metrics_json_output_audio_frame(header->device_id, header->sequence, latency_us);
                     } else {
@@ -558,6 +562,8 @@ static void status_monitor_task(void *pvParameters)
             blink_led(&COLOR_RED, 2);
         }
 
+        // Monitor system health (JSON_METRICS are output by audio_test_task every ~1 second)
+
         vTaskDelay(pdMS_TO_TICKS(10000)); // Check every 10 seconds
     }
 }
@@ -608,11 +614,17 @@ static void audio_test_task(void *pvParameters)
 
                         // Output structured JSON metrics for parsing
                         uint32_t heap_free = esp_get_free_heap_size();
+
+                        // Get device MAC address for device ID
+                        uint8_t mac_addr[6];
+                        esp_wifi_get_mac(ESP_IF_WIFI_STA, mac_addr);
+                        uint32_t device_id = (mac_addr[4] << 8) | mac_addr[5]; // Use last 2 bytes as device ID
+
                         metrics_json_output_performance(
-                            0, // device_id - could be derived from MAC
+                            device_id, // Use actual device MAC-based ID
                             stats.frames_sent,
                             stats.frames_received,
-                            0, // latency_us - will be updated from individual frames
+                            latest_latency_us, // Use most recent valid latency measurement
                             heap_free,
                             0  // errors - could track error count
                         );
