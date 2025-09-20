@@ -14,9 +14,35 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
+#include "freertos/semphr.h"
 #include "espnow_hornett.h"
 
 static const char *TAG = "HORNETT_ESPNOW";
+
+// Send synchronization
+static SemaphoreHandle_t send_mutex = NULL;
+static SemaphoreHandle_t send_complete_semaphore = NULL;
+static volatile esp_now_send_status_t last_send_status;
+
+// Dynamic backpressure management
+static uint32_t consecutive_no_mem_errors = 0;
+static int64_t last_no_mem_time = 0;
+static uint32_t current_backpressure_delay_ms = 50; // Start with 50ms base delay
+
+// Peer management
+#define MAX_PEERS 10
+typedef struct {
+    uint8_t mac[ESP_NOW_ETH_ALEN];
+    uint32_t device_id;
+    hornett_device_role_t role;
+    uint32_t last_seen_us;
+    bool is_active;
+} hornett_peer_t;
+
+static hornett_peer_t peer_list[MAX_PEERS];
+static uint8_t peer_count = 0;
+static bool discovery_active = false;
+static int64_t discovery_start_time = 0;
 
 // Global variables
 static void (*message_handler)(const hornett_espnow_header_t *header, const uint8_t *payload, size_t payload_len) = NULL;
@@ -26,12 +52,120 @@ static uint32_t device_id = 0;
 // Broadcast MAC address (FF:FF:FF:FF:FF:FF)
 uint8_t hornett_broadcast_mac[ESP_NOW_ETH_ALEN] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 
-// Device role (set by configuration)
+// Device role (set dynamically during discovery)
 hornett_device_role_t hornett_device_role = HORNETT_DEVICE_CLIENT;
 
 // Forward declarations
 static void hornett_espnow_send_cb(const esp_now_send_info_t *tx_info, esp_now_send_status_t status);
 static void hornett_espnow_recv_cb(const esp_now_recv_info_t *rx_info, const uint8_t *data, int len);
+static esp_err_t add_peer_if_new(const uint8_t *mac, uint32_t peer_device_id, hornett_device_role_t role);
+static void start_discovery_process(void);
+static void assign_device_role(void);
+
+/**
+ * Add peer if not already in list and configure ESP-NOW peer
+ */
+static esp_err_t add_peer_if_new(const uint8_t *mac, uint32_t peer_device_id, hornett_device_role_t role)
+{
+    // Check if peer already exists
+    for (int i = 0; i < peer_count; i++) {
+        if (memcmp(peer_list[i].mac, mac, ESP_NOW_ETH_ALEN) == 0) {
+            // Update existing peer
+            peer_list[i].last_seen_us = (uint32_t)esp_timer_get_time();
+            peer_list[i].role = role;
+            peer_list[i].is_active = true;
+            ESP_LOGD(TAG, "🔄 Updated peer " MACSTR " (ID: 0x%08X)", MAC2STR(mac), peer_device_id);
+            return ESP_OK;
+        }
+    }
+
+    // Add new peer if space available
+    if (peer_count < MAX_PEERS) {
+        memcpy(peer_list[peer_count].mac, mac, ESP_NOW_ETH_ALEN);
+        peer_list[peer_count].device_id = peer_device_id;
+        peer_list[peer_count].role = role;
+        peer_list[peer_count].last_seen_us = (uint32_t)esp_timer_get_time();
+        peer_list[peer_count].is_active = true;
+
+        // Add ESP-NOW peer for direct communication
+        esp_now_peer_info_t peer_info;
+        memset(&peer_info, 0, sizeof(esp_now_peer_info_t));
+        memcpy(peer_info.peer_addr, mac, ESP_NOW_ETH_ALEN);
+        peer_info.channel = HORNETT_ESPNOW_CHANNEL;
+        peer_info.ifidx = HORNETT_WIFI_IF;
+        peer_info.encrypt = false;
+
+        esp_err_t ret = esp_now_add_peer(&peer_info);
+        if (ret == ESP_OK) {
+            peer_count++;
+            ESP_LOGI(TAG, "✅ Added peer " MACSTR " (ID: 0x%08X, Role: %s)",
+                    MAC2STR(mac), peer_device_id,
+                    role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT");
+        } else {
+            ESP_LOGW(TAG, "❌ Failed to add ESP-NOW peer " MACSTR ": %s", MAC2STR(mac), esp_err_to_name(ret));
+        }
+        return ret;
+    } else {
+        ESP_LOGW(TAG, "⚠️ Peer list full, cannot add " MACSTR, MAC2STR(mac));
+        return ESP_ERR_NO_MEM;
+    }
+}
+
+/**
+ * Check if discovery should timeout and assign roles
+ */
+void hornett_espnow_check_discovery_timeout(void)
+{
+    if (discovery_active && (esp_timer_get_time() - discovery_start_time) > 10000000) {
+        discovery_active = false;
+        // Now assign final roles based on all discovered peers
+        assign_device_role();
+        ESP_LOGI(TAG, "🏁 Discovery timeout. Final role: %s with %d peers",
+                hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT", peer_count);
+    }
+}
+
+/**
+ * Start discovery process - send discovery broadcasts
+ */
+static void start_discovery_process(void)
+{
+    ESP_LOGI(TAG, "🔍 Starting device discovery process");
+    discovery_active = true;
+    discovery_start_time = esp_timer_get_time();
+
+    // Send initial discovery broadcast
+    hornett_espnow_send_discovery();
+}
+
+/**
+ * Assign device role based on discovered peers
+ * Device with lowest MAC address becomes HOST, others become CLIENT
+ */
+static void assign_device_role(void)
+{
+    uint8_t my_mac[6];
+    esp_wifi_get_mac(HORNETT_WIFI_IF, my_mac);
+
+    // Start with assumption we are HOST
+    hornett_device_role = HORNETT_DEVICE_HOST;
+
+    // Check if any peer has a lower MAC address
+    for (int i = 0; i < peer_count; i++) {
+        if (peer_list[i].is_active) {
+            // Compare MAC addresses byte by byte
+            int cmp = memcmp(my_mac, peer_list[i].mac, ESP_NOW_ETH_ALEN);
+            if (cmp > 0) {
+                // We have higher MAC, this peer should be HOST
+                hornett_device_role = HORNETT_DEVICE_CLIENT;
+                ESP_LOGI(TAG, "🎤 Assigned role: CLIENT (peer " MACSTR " has lower MAC)", MAC2STR(peer_list[i].mac));
+                return;
+            }
+        }
+    }
+
+    ESP_LOGI(TAG, "🎧 Assigned role: HOST (lowest MAC address)");
+}
 
 /**
  * Initialize WiFi for ESP-NOW operation
@@ -71,12 +205,24 @@ static void hornett_espnow_send_cb(const esp_now_send_info_t *tx_info, esp_now_s
         return;
     }
 
+    // Store result for sender
+    last_send_status = status;
+
     // Process directly instead of queuing to avoid overflow
     if (status == ESP_NOW_SEND_SUCCESS) {
-        ESP_LOGD(TAG, "✅ Send success to " MACSTR, MAC2STR(tx_info->des_addr));
+        ESP_LOGV(TAG, "✅ Send success to " MACSTR, MAC2STR(tx_info->des_addr));
     } else {
-        ESP_LOGW(TAG, "❌ Send failed to " MACSTR ", status: %d",
+        ESP_LOGD(TAG, "❌ Send failed to " MACSTR ", status: %d",
                 MAC2STR(tx_info->des_addr), status);
+    }
+
+    // Signal send completion to unblock waiting sender
+    if (send_complete_semaphore != NULL) {
+        BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+        xSemaphoreGiveFromISR(send_complete_semaphore, &xHigherPriorityTaskWoken);
+        if (xHigherPriorityTaskWoken == pdTRUE) {
+            portYIELD_FROM_ISR();
+        }
     }
 }
 
@@ -98,6 +244,32 @@ static void hornett_espnow_recv_cb(const esp_now_recv_info_t *rx_info, const uin
         const hornett_espnow_header_t *header = (const hornett_espnow_header_t *)data;
         const uint8_t *payload = data + sizeof(hornett_espnow_header_t);
         size_t payload_len = len - sizeof(hornett_espnow_header_t);
+
+        // Handle discovery messages for automatic peer addition
+        if (header->msg_type == HORNETT_MSG_DISCOVERY && len >= sizeof(hornett_discovery_message_t)) {
+            const hornett_discovery_message_t *disc_msg = (const hornett_discovery_message_t *)data;
+            ESP_LOGI(TAG, "🔍 Discovery from %s (ID: 0x%08X, Role: %s)",
+                    disc_msg->device_name, disc_msg->header.device_id,
+                    disc_msg->device_type == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT");
+
+            // Add peer automatically
+            add_peer_if_new(rx_info->src_addr, disc_msg->header.device_id, disc_msg->device_type);
+
+            // If we're in discovery mode, send response but don't assign roles yet
+            if (discovery_active) {
+                // Send our own discovery response
+                hornett_espnow_send_discovery();
+
+                // End discovery after 10 seconds and THEN assign roles
+                if ((esp_timer_get_time() - discovery_start_time) > 10000000) {
+                    discovery_active = false;
+                    // Now assign final roles based on all discovered peers
+                    assign_device_role();
+                    ESP_LOGI(TAG, "🏁 Discovery process completed. Final role: %s with %d peers",
+                            hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT", peer_count);
+                }
+            }
+        }
 
         // Call message handler directly if registered
         if (message_handler) {
@@ -125,20 +297,20 @@ esp_err_t hornett_espnow_init(void)
 
     ESP_LOGI(TAG, "📱 Device ID: 0x%08X, MAC: " MACSTR, device_id, MAC2STR(mac));
 
-    // Set device role dynamically based on MAC address
-    // Only ONE device becomes HOST (receives audio streams from all CLIENTs)
-    // All other devices become CLIENTs (stream audio to HOST)
-    uint32_t mac_combined = (mac[2] << 24) | (mac[3] << 16) | (mac[4] << 8) | mac[5];
+    ESP_LOGI(TAG, "📱 Device ready for discovery - Device ID: 0x%08X", device_id);
 
-    // Make only the device ending in 0x00007C42 the HOST (based on capture analysis)
-    // All other devices become CLIENTs that stream TO the HOST
-    if (mac_combined == 0x00007C42) {
-        hornett_device_role = HORNETT_DEVICE_HOST;
-        ESP_LOGI(TAG, "🎧 Device role: HOST (audio receiver) - Device ID: 0x%08X", device_id);
-    } else {
-        hornett_device_role = HORNETT_DEVICE_CLIENT;
-        ESP_LOGI(TAG, "🎤 Device role: CLIENT (audio transmitter) - Device ID: 0x%08X", device_id);
+    // Initialize peer list
+    memset(peer_list, 0, sizeof(peer_list));
+    peer_count = 0;
+
+    // Initialize send synchronization semaphores
+    send_mutex = xSemaphoreCreateMutex();
+    send_complete_semaphore = xSemaphoreCreateBinary();
+    if (send_mutex == NULL || send_complete_semaphore == NULL) {
+        ESP_LOGE(TAG, "Failed to create ESP-NOW send synchronization semaphores");
+        return ESP_ERR_NO_MEM;
     }
+    ESP_LOGI(TAG, "🔒 Send synchronization initialized for callback-based flow control");
 
     // Initialize WiFi
     ESP_ERROR_CHECK(hornett_wifi_init());
@@ -165,12 +337,15 @@ esp_err_t hornett_espnow_init(void)
     memcpy(peer.peer_addr, hornett_broadcast_mac, ESP_NOW_ETH_ALEN);
 
     ESP_ERROR_CHECK(esp_now_add_peer(&peer));
-    ESP_LOGI(TAG, "🌐 Broadcast peer added for %s mode",
-             (hornett_device_role == HORNETT_DEVICE_HOST) ? "HOST" : "CLIENT");
+    ESP_LOGI(TAG, "🌐 Broadcast peer added for discovery");
 
     // Note: ESP-NOW task removed - callbacks processed directly for efficiency
 
     ESP_LOGI(TAG, "✅ Hornettcom ESP-NOW initialized successfully");
+
+    // Start discovery process to find peers and assign roles
+    start_discovery_process();
+
     return ESP_OK;
 }
 
@@ -181,17 +356,38 @@ esp_err_t hornett_espnow_deinit(void)
 {
     ESP_LOGI(TAG, "🔌 Deinitializing ESP-NOW");
     esp_now_deinit();
+
+    // Clean up semaphores
+    if (send_mutex != NULL) {
+        vSemaphoreDelete(send_mutex);
+        send_mutex = NULL;
+    }
+    if (send_complete_semaphore != NULL) {
+        vSemaphoreDelete(send_complete_semaphore);
+        send_complete_semaphore = NULL;
+    }
+
     return ESP_OK;
 }
 
 /**
- * Send audio data via ESP-NOW with proper timing and retry logic
+ * Send audio data via ESP-NOW with proper callback synchronization and rate limiting
+ * Follows ESP-IDF best practice: wait for previous transmission to complete
  */
 esp_err_t hornett_espnow_send_audio_data(const uint8_t *audio_data, size_t len)
 {
     if (!audio_data || len == 0 || len > HORNETT_ESPNOW_AUDIO_PAYLOAD) {
         return ESP_ERR_INVALID_ARG;
     }
+
+    // Wait for any previous transmission to complete first (proper backpressure)
+    // This prevents buffer overflow by throttling send rate to ESP-NOW capacity
+    if (xSemaphoreTake(send_mutex, pdMS_TO_TICKS(100)) != pdTRUE) {
+        ESP_LOGD(TAG, "Send rate limited - previous transmission still active");
+        return ESP_ERR_ESPNOW_NO_MEM; // Signal backpressure to caller
+    }
+
+    esp_err_t result = ESP_OK;
 
     // Create audio message
     hornett_audio_message_t msg;
@@ -203,30 +399,62 @@ esp_err_t hornett_espnow_send_audio_data(const uint8_t *audio_data, size_t len)
     memcpy(msg.audio_data, audio_data, len);
     size_t total_len = sizeof(hornett_espnow_header_t) + len;
 
-    // Send with retry logic for memory issues
-    esp_err_t ret;
-    int retry_count = 0;
-    const int max_retries = 3;
+    // Send with guaranteed buffer availability due to rate limiting above
+    esp_err_t ret = esp_now_send(hornett_broadcast_mac, (uint8_t *)&msg, total_len);
 
-    do {
-        ret = esp_now_send(hornett_broadcast_mac, (uint8_t *)&msg, total_len);
-        if (ret == ESP_ERR_ESPNOW_NO_MEM) {
-            ESP_LOGD(TAG, "ESP-NOW out of memory, retrying... (%d/%d)", retry_count + 1, max_retries);
-            // Wait longer if memory is full - increasing delay with retries
-            vTaskDelay(pdMS_TO_TICKS(5 + retry_count * 2));
-            retry_count++;
-        } else if (ret != ESP_OK) {
-            ESP_LOGW(TAG, "Failed to send audio data: %s", esp_err_to_name(ret));
-            break;
-        }
-    } while (ret == ESP_ERR_ESPNOW_NO_MEM && retry_count < max_retries);
-
-    // Add mandatory delay between ESP-NOW transmissions (3ms minimum)
     if (ret == ESP_OK) {
-        vTaskDelay(pdMS_TO_TICKS(3)); // 3ms delay to prevent buffer overflow
+        // Wait for send callback completion (max 100ms to handle congested networks)
+        if (xSemaphoreTake(send_complete_semaphore, pdMS_TO_TICKS(100)) == pdTRUE) {
+            // Check callback result
+            if (last_send_status != ESP_NOW_SEND_SUCCESS) {
+                ESP_LOGD(TAG, "Send callback reported failure: %d", last_send_status);
+                result = ESP_FAIL;
+            }
+            // Successfully sent - release mutex immediately
+        } else {
+            ESP_LOGW(TAG, "Send callback timeout - ESP-NOW transmission stalled");
+            result = ESP_ERR_TIMEOUT;
+        }
+    } else {
+        ESP_LOGW(TAG, "esp_now_send failed immediately: %s", esp_err_to_name(ret));
+        result = ret;
+
+        // ENHANCED FIX: Dynamic backpressure with exponential backoff
+        if (ret == ESP_ERR_ESPNOW_NO_MEM) {
+            int64_t current_time = esp_timer_get_time();
+
+            // Track consecutive ESP_ERR_ESPNOW_NO_MEM errors for exponential backoff
+            if (current_time - last_no_mem_time < 500000) { // Within 500ms of last error
+                consecutive_no_mem_errors++;
+                // Exponential backoff: 50ms -> 100ms -> 200ms -> 400ms (max)
+                current_backpressure_delay_ms = 50 << (consecutive_no_mem_errors > 3 ? 3 : consecutive_no_mem_errors);
+            } else {
+                // Reset if errors are spaced out (system recovering)
+                consecutive_no_mem_errors = 1;
+                current_backpressure_delay_ms = 50; // Reset to base delay
+            }
+
+            last_no_mem_time = current_time;
+
+            ESP_LOGI(TAG, "⏳ ESP-NOW buffer exhausted (#%d) - applying %dms exponential backpressure delay",
+                    consecutive_no_mem_errors, current_backpressure_delay_ms);
+
+            // Hold the mutex for calculated delay to throttle transmission rate
+            // This prevents the fast retry loop that causes continuous buffer overflow
+            vTaskDelay(pdMS_TO_TICKS(current_backpressure_delay_ms));
+        } else if (ret == ESP_OK) {
+            // Reset backpressure tracking on successful send
+            if (consecutive_no_mem_errors > 0) {
+                ESP_LOGI(TAG, "✅ ESP-NOW transmission recovered - resetting backpressure (was %dms)",
+                        current_backpressure_delay_ms);
+                consecutive_no_mem_errors = 0;
+                current_backpressure_delay_ms = 50;
+            }
+        }
     }
 
-    return ret;
+    xSemaphoreGive(send_mutex);
+    return result;
 }
 
 /**
@@ -252,32 +480,36 @@ esp_err_t hornett_espnow_send_discovery(void)
     msg.device_type = hornett_device_role;
     msg.capabilities = 0x01; // Basic audio capability
 
-    // Send with retry logic for memory issues
-    esp_err_t ret;
-    int retry_count = 0;
-    const int max_retries = 3;
-
-    do {
-        ret = esp_now_send(hornett_broadcast_mac, (uint8_t *)&msg, sizeof(msg));
-        if (ret == ESP_ERR_ESPNOW_NO_MEM) {
-            ESP_LOGD(TAG, "ESP-NOW out of memory (discovery), retrying... (%d/%d)", retry_count + 1, max_retries);
-            vTaskDelay(pdMS_TO_TICKS(5 + retry_count * 2));
-            retry_count++;
-        } else if (ret != ESP_OK) {
-            ESP_LOGW(TAG, "Failed to send discovery: %s", esp_err_to_name(ret));
-            break;
-        }
-    } while (ret == ESP_ERR_ESPNOW_NO_MEM && retry_count < max_retries);
-
-    if (ret == ESP_OK) {
-        ESP_LOGI(TAG, "🔍 Discovery sent: %s (%s)",
-                msg.device_name,
-                (hornett_device_role == HORNETT_DEVICE_HOST) ? "HOST" : "CLIENT");
-        // Add mandatory delay between ESP-NOW transmissions
-        vTaskDelay(pdMS_TO_TICKS(3));
+    // Send with callback synchronization for discovery messages too
+    if (xSemaphoreTake(send_mutex, pdMS_TO_TICKS(100)) != pdTRUE) {
+        ESP_LOGW(TAG, "Send mutex timeout for discovery");
+        return ESP_ERR_TIMEOUT;
     }
 
-    return ret;
+    esp_err_t ret = esp_now_send(hornett_broadcast_mac, (uint8_t *)&msg, sizeof(msg));
+    esp_err_t result = ret;
+
+    if (ret == ESP_OK) {
+        // Wait for send callback completion
+        if (xSemaphoreTake(send_complete_semaphore, pdMS_TO_TICKS(50)) == pdTRUE) {
+            if (last_send_status == ESP_NOW_SEND_SUCCESS) {
+                ESP_LOGI(TAG, "🔍 Discovery sent: %s (%s)",
+                        msg.device_name,
+                        (hornett_device_role == HORNETT_DEVICE_HOST) ? "HOST" : "CLIENT");
+            } else {
+                ESP_LOGD(TAG, "Discovery send callback failed: %d", last_send_status);
+                result = ESP_FAIL;
+            }
+        } else {
+            ESP_LOGW(TAG, "Discovery send callback timeout");
+            result = ESP_ERR_TIMEOUT;
+        }
+    } else {
+        ESP_LOGD(TAG, "Discovery send failed immediately: %s", esp_err_to_name(ret));
+    }
+
+    xSemaphoreGive(send_mutex);
+    return result;
 }
 
 /**
