@@ -33,6 +33,11 @@ module spi_flash_os {
   export *
 }
 
+module gdma {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_hw_support/dma/include/esp_private/gdma.h"
+  export *
+}
+
 module http_parser {
   header "/Users/dusty/projects/personal/esp-idf/components/http_parser/http_parser.h"
   export *
@@ -68,6 +73,11 @@ module semphr {
   export *
 }
 
+module efuse_periph {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/include/soc/efuse_periph.h"
+  export *
+}
+
 module ip6_addr {
   header "/Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/ip6_addr.h"
   export *
@@ -78,13 +88,13 @@ module system_struct {
   export *
 }
 
-module unity {
-  header "/Users/dusty/projects/personal/esp-idf/components/unity/unity/src/unity.h"
+module system_types [system] {
+  header "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/types.h"
   export *
 }
 
-module system_types [system] {
-  header "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/types.h"
+module unity {
+  header "/Users/dusty/projects/personal/esp-idf/components/unity/unity/src/unity.h"
   export *
 }
 
@@ -143,18 +153,18 @@ module esp_clk_tree_common {
   export *
 }
 
-module includes {
-  header "/Users/dusty/projects/personal/esp-idf/components/wpa_supplicant/src/utils/includes.h"
-  export *
-}
-
 module periph_ctrl {
   header "/Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_private/periph_ctrl.h"
   export *
 }
 
-module system_stdint_v1 [system] {
-  header "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/stdint.h"
+module rtc {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_hw_support/port/esp32s3/include/soc/rtc.h"
+  export *
+}
+
+module bootloader_flash {
+  header "/Users/dusty/projects/personal/esp-idf/components/bootloader_support/bootloader_flash/include/bootloader_flash.h"
   export *
 }
 
@@ -163,13 +173,13 @@ module queue {
   export *
 }
 
-module system_queue [system] {
-  header "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/queue.h"
+module includes {
+  header "/Users/dusty/projects/personal/esp-idf/components/wpa_supplicant/src/utils/includes.h"
   export *
 }
 
-module rtc {
-  header "/Users/dusty/projects/personal/esp-idf/components/esp_hw_support/port/esp32s3/include/soc/rtc.h"
+module system_stdint_v1 [system] {
+  header "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/stdint.h"
   export *
 }
 
@@ -198,8 +208,13 @@ module spi_flash_chip_driver {
   export *
 }
 
+module system_queue [system] {
+  header "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/queue.h"
+  export *
+}
+
 module system_sdkconfig [system] {
-  header "/Users/dusty/projects/personal/hornettcom/examples/networking_test/build/config/sdkconfig.h"
+  header "/Users/dusty/projects/personal/hornettcom/led_test_app/build/config/sdkconfig.h"
   export *
 }
 
@@ -298,8 +313,8 @@ module adc_share_hw_ctrl {
   export *
 }
 
-module esp_transport {
-  header "/Users/dusty/projects/personal/esp-idf/components/tcp_transport/include/esp_transport.h"
+module common {
+  header "/Users/dusty/projects/personal/esp-idf/components/mbedtls/mbedtls/library/common.h"
   export *
 }
 
@@ -308,8 +323,8 @@ module defs {
   export *
 }
 
-module common {
-  header "/Users/dusty/projects/personal/esp-idf/components/mbedtls/mbedtls/library/common.h"
+module esp_transport {
+  header "/Users/dusty/projects/personal/esp-idf/components/tcp_transport/include/esp_transport.h"
   export *
 }
 
@@ -353,6 +368,11 @@ module wifi {
   export *
 }
 
+module pthread {
+  header "/Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/pthread.h"
+  export *
+}
+
 module nd6 {
   header "/Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/nd6.h"
   export *
@@ -375,6 +395,21 @@ module raw {
 
 module timeouts {
   header "/Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/timeouts.h"
+  export *
+}
+
+module chip_revision {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/include/soc/chip_revision.h"
+  export *
+}
+
+module adc_hal {
+  header "/Users/dusty/projects/personal/esp-idf/components/hal/include/hal/adc_hal.h"
+  export *
+}
+
+module esp_crypto_dma {
+  header "/Users/dusty/projects/personal/esp-idf/components/mbedtls/port/include/esp_crypto_dma.h"
   export *
 }
 
@@ -559,8 +594,23 @@ module sha256 {
   export *
 }
 
+module spi_periph {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/include/soc/spi_periph.h"
+  export *
+}
+
 module task {
   header "/Users/dusty/projects/personal/esp-idf/components/freertos/FreeRTOS-Kernel/include/freertos/task.h"
+  export *
+}
+
+module gpio_sig_map {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/gpio_sig_map.h"
+  export *
+}
+
+module ecp {
+  header "/Users/dusty/projects/personal/esp-idf/components/mbedtls/port/include/mbedtls/ecp.h"
   export *
 }
 
@@ -569,8 +619,8 @@ module protocomm_security {
   export *
 }
 
-module ecp {
-  header "/Users/dusty/projects/personal/esp-idf/components/mbedtls/port/include/mbedtls/ecp.h"
+module dport_reg {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/dport_reg.h"
   export *
 }
 
@@ -586,6 +636,11 @@ module eapol_common {
 
 module time {
   header "/Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/sys/time.h"
+  export *
+}
+
+module rtc_rom {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_rom/esp32s3/include/esp32s3/rom/rtc.h"
   export *
 }
 
@@ -669,6 +724,11 @@ module system_stat [system] {
   export *
 }
 
+module usb_serial_jtag_ll {
+  header "/Users/dusty/projects/personal/esp-idf/components/hal/esp32s3/include/hal/usb_serial_jtag_ll.h"
+  export *
+}
+
 module eap_config {
   header "/Users/dusty/projects/personal/esp-idf/components/wpa_supplicant/src/eap_peer/eap_config.h"
   export *
@@ -714,8 +774,8 @@ module esp_vfs {
   export *
 }
 
-module pbuf {
-  header "/Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/pbuf.h"
+module hostapd {
+  header "/Users/dusty/projects/personal/esp-idf/components/wpa_supplicant/src/ap/hostapd.h"
   export *
 }
 
@@ -739,13 +799,8 @@ module igmp {
   export *
 }
 
-module system_fcntl_include [system] {
-  header "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/fcntl.h"
-  export *
-}
-
-module hostapd {
-  header "/Users/dusty/projects/personal/esp-idf/components/wpa_supplicant/src/ap/hostapd.h"
+module pbuf {
+  header "/Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/pbuf.h"
   export *
 }
 
@@ -769,8 +824,18 @@ module ip_addr {
   export *
 }
 
+module system_fcntl_include [system] {
+  header "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/fcntl.h"
+  export *
+}
+
 module platform_util {
   header "/Users/dusty/projects/personal/esp-idf/components/mbedtls/mbedtls/include/mbedtls/platform_util.h"
+  export *
+}
+
+module rtc_ctrl {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_private/rtc_ctrl.h"
   export *
 }
 
@@ -809,6 +874,11 @@ module snmp {
   export *
 }
 
+module adc_ll {
+  header "/Users/dusty/projects/personal/esp-idf/components/hal/esp32s3/include/hal/adc_ll.h"
+  export *
+}
+
 module sar_periph_ctrl {
   header "/Users/dusty/projects/personal/esp-idf/components/esp_hw_support/include/esp_private/sar_periph_ctrl.h"
   export *
@@ -821,6 +891,11 @@ module sha1 {
 
 module system_time [system] {
   header "/Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/time.h"
+  export *
+}
+
+module esp_system_attr {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_system/include/esp_private/esp_system_attr.h"
   export *
 }
 
@@ -854,13 +929,13 @@ module spi_flash_hal {
   export *
 }
 
-module cipher {
-  header "/Users/dusty/projects/personal/esp-idf/components/mbedtls/mbedtls/include/mbedtls/cipher.h"
+module esp_partition {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_partition/include/esp_partition.h"
   export *
 }
 
-module esp_partition {
-  header "/Users/dusty/projects/personal/esp-idf/components/esp_partition/include/esp_partition.h"
+module cipher {
+  header "/Users/dusty/projects/personal/esp-idf/components/mbedtls/mbedtls/include/mbedtls/cipher.h"
   export *
 }
 
@@ -929,13 +1004,13 @@ module gpio_ll {
   export *
 }
 
-module soc_memory_layout {
-  header "/Users/dusty/projects/personal/esp-idf/components/heap/include/soc/soc_memory_layout.h"
+module lwip_default_hooks {
+  header "/Users/dusty/projects/personal/esp-idf/components/lwip/port/include/lwip_default_hooks.h"
   export *
 }
 
-module lwip_default_hooks {
-  header "/Users/dusty/projects/personal/esp-idf/components/lwip/port/include/lwip_default_hooks.h"
+module soc_memory_layout {
+  header "/Users/dusty/projects/personal/esp-idf/components/heap/include/soc/soc_memory_layout.h"
   export *
 }
 
@@ -951,6 +1026,11 @@ module reent {
 
 module system_stdbool [system] {
   header "/Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/stdbool.h"
+  export *
+}
+
+module touch_sensor_legacy_types {
+  header "/Users/dusty/projects/personal/esp-idf/components/hal/include/hal/touch_sensor_legacy_types.h"
   export *
 }
 
@@ -974,13 +1054,13 @@ module esp_rom_sys {
   export *
 }
 
-module esp_system {
-  header "/Users/dusty/projects/personal/esp-idf/components/esp_system/include/esp_system.h"
+module adc_hal_common {
+  header "/Users/dusty/projects/personal/esp-idf/components/hal/include/hal/adc_hal_common.h"
   export *
 }
 
-module adc_hal_common {
-  header "/Users/dusty/projects/personal/esp-idf/components/hal/include/hal/adc_hal_common.h"
+module esp_system {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_system/include/esp_system.h"
   export *
 }
 
@@ -1025,13 +1105,13 @@ module system_cstring [system] {
   export *
 }
 
-module def {
-  header "/Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/def.h"
+module critical_section {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_system/include/esp_private/critical_section.h"
   export *
 }
 
-module system_stdarg [system] {
-  header "/Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/stdarg.h"
+module def {
+  header "/Users/dusty/projects/personal/esp-idf/components/lwip/lwip/src/include/lwip/def.h"
   export *
 }
 
@@ -1042,6 +1122,26 @@ module esp_lcd_types {
 
 module esp_attr {
   header "/Users/dusty/projects/personal/esp-idf/components/esp_common/include/esp_attr.h"
+  export *
+}
+
+module lldesc {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/include/soc/lldesc.h"
+  export *
+}
+
+module syscon_reg {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/register/soc/syscon_reg.h"
+  export *
+}
+
+module system_stdarg [system] {
+  header "/Users/dusty/Library/Caches/JetBrains/Fleet/language_server/jbclangd/include/stdarg.h"
+  export *
+}
+
+module mmu_hal {
+  header "/Users/dusty/projects/personal/esp-idf/components/hal/include/hal/mmu_hal.h"
   export *
 }
 
@@ -1070,8 +1170,8 @@ module system_stddef_v1 [system] {
   export *
 }
 
-module spi_master {
-  header "/Users/dusty/projects/personal/esp-idf/components/esp_driver_spi/include/driver/spi_master.h"
+module wdt_hal {
+  header "/Users/dusty/projects/personal/esp-idf/components/hal/include/hal/wdt_hal.h"
   export *
 }
 
@@ -1098,6 +1198,11 @@ module esp_event {
 
 module cache_ll {
   header "/Users/dusty/projects/personal/esp-idf/components/hal/esp32s3/include/hal/cache_ll.h"
+  export *
+}
+
+module hwcrypto_reg {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/esp32s3/include/soc/hwcrypto_reg.h"
   export *
 }
 
@@ -1141,8 +1246,8 @@ module esp_random {
   export *
 }
 
-module esp_netif {
-  header "/Users/dusty/projects/personal/esp-idf/components/esp_netif/include/esp_netif.h"
+module esp_lcd_panel_io {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_lcd/include/esp_lcd_panel_io.h"
   export *
 }
 
@@ -1156,8 +1261,18 @@ module uart_ll {
   export *
 }
 
+module esp_netif {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_netif/include/esp_netif.h"
+  export *
+}
+
 module system_assert [system] {
   header "/Users/dusty/projects/personal/esp-idf/components/newlib/platform_include/assert.h"
+  export *
+}
+
+module rtc_periph {
+  header "/Users/dusty/projects/personal/esp-idf/components/soc/include/soc/rtc_periph.h"
   export *
 }
 
@@ -1248,6 +1363,11 @@ module wpa_debug {
 
 module esp_tls {
   header "/Users/dusty/projects/personal/esp-idf/components/esp-tls/esp_tls.h"
+  export *
+}
+
+module cache {
+  header "/Users/dusty/projects/personal/esp-idf/components/esp_rom/esp32s3/include/esp32s3/rom/cache.h"
   export *
 }
 

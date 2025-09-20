@@ -27,7 +27,7 @@ static volatile esp_now_send_status_t last_send_status;
 // Dynamic backpressure management
 static uint32_t consecutive_no_mem_errors = 0;
 static int64_t last_no_mem_time = 0;
-static uint32_t current_backpressure_delay_ms = 50; // Start with 50ms base delay
+static uint32_t current_backpressure_delay_ms = 2; // Start with 2ms minimal delay (QuickESPNow strategy)
 
 // Peer management
 #define MAX_PEERS 10
@@ -431,7 +431,7 @@ esp_err_t hornett_espnow_send_audio_data(const uint8_t *audio_data, size_t len)
             } else {
                 // Reset if errors are spaced out (system recovering)
                 consecutive_no_mem_errors = 1;
-                current_backpressure_delay_ms = 50; // Reset to base delay
+                current_backpressure_delay_ms = 2; // Reset to minimal delay (QuickESPNow strategy)
             }
 
             last_no_mem_time = current_time;
@@ -448,7 +448,7 @@ esp_err_t hornett_espnow_send_audio_data(const uint8_t *audio_data, size_t len)
                 ESP_LOGI(TAG, "✅ ESP-NOW transmission recovered - resetting backpressure (was %dms)",
                         current_backpressure_delay_ms);
                 consecutive_no_mem_errors = 0;
-                current_backpressure_delay_ms = 50;
+                current_backpressure_delay_ms = 2; // Reset to minimal delay (QuickESPNow strategy)
             }
         }
     }
