@@ -3,6 +3,14 @@ build/
 sdkconfig
 sdkconfig.old
 *.tmp
+.cache/
+
+# Local things
+esp32-debugger/dist
+esp32-debugger/logs
+esp32-debugger/captures
+esp32-debugger/node_modules
+esp32-debugger/client/node_modules
 
 # ESP-ADF
 components/esp-adf/
