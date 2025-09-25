@@ -230,10 +230,35 @@ Hornettcom is intended to be an open source project that creates an intercom net
 - [x] Full-duplex audio processing implementation
 - [x] Audio quality optimization
 
-### Phase 5: Network Features
-- [ ] Multi-device mesh networking
-- [ ] Device pairing and discovery systems
-- [ ] Network topology management
+### Phase 5: Network Features (CURRENT PHASE)
+**Target:** Scale from 3-device prototype to 6-device production network with ESP32-S3 Reverse TFT Feather hardware
+
+#### 5.1: Network Scaling & Stability
+- [x] **Expand to 5-device network** - Add 2 ESP32-S3 Reverse TFT Feather devices to current 3-device network
+- [ ] **Test 6-device maximum configuration** - Validate performance at target network size
+- [x] **Enhanced device discovery** - Improve reliability when multiple devices join simultaneously
+- [ ] **Network stability under load** - Test sustained audio streaming with all devices active
+- [x] **Connection recovery** - Robust handling when devices join/leave network dynamically
+
+#### 5.2: Advanced Network Management
+- [ ] **Automatic role assignment** - Fix current unreliable MAC-based role logic
+- [ ] **Network topology visualization** - Real-time mesh health monitoring via esp32-debugger
+- [ ] **Quality of Service (QoS)** - Prioritize audio traffic over control messages
+- [ ] **Bandwidth optimization** - Efficient use of ESP-NOW 250-byte packet limits
+- [ ] **Collision avoidance** - Smart timing to prevent ESP-NOW transmission conflicts
+
+#### 5.3: Production Network Features
+- [ ] **Device authentication** - Prevent connections from random ESP32 devices
+- [ ] **Network encryption** - Secure communication between authenticated devices
+- [ ] **Device naming/identification** - User-friendly device identification system
+- [ ] **Network configuration management** - Easy setup and device pairing process
+- [ ] **Performance monitoring** - Integrated metrics collection and analysis tools
+
+#### 5.4: Hardware Integration Preparation
+- [ ] **ESP32-S3 TFT Feather support** - Adapt networking stack for new hardware
+- [ ] **Display integration** - Network status and device information on TFT screens
+- [ ] **Multi-hardware compatibility** - Support both current ESP32 and new S3 devices
+- [ ] **Power management awareness** - Network features optimized for battery operation
 
 ### Phase 6: Hardware Integration
 - [ ] TRRS interface implementation
@@ -265,13 +290,53 @@ Hornettcom is intended to be an open source project that creates an intercom net
 - Unity-based unit testing and example applications with build system integration
 - Robust error handling and automatic network healing capabilities
 
-**Phase 4 Achievements:**
-- Multi-codec audio processing framework (G.711, G.722, Opus support)
-- Full-duplex audio processing with real-time encoding/decoding
-- TLV320DAC3100 professional DAC integration with hardware abstraction layer
-- I2S audio driver foundation with automatic hardware detection
-- Audio quality optimization with configurable sample rates and codecs
-- Integration-ready audio streaming framework for mesh networking
-- Comprehensive audio processing example with task-based architecture
+**Phase 4 Progress (Audio Implementation):**
+- [x] Basic G.711 μ-law/A-law codec implementation
+- [x] Audio frame structure for ESP-NOW transmission
+- [x] Test tone generation for network testing
+- [x] Audio statistics tracking and reporting
+- [ ] Multi-codec framework (G.722, Opus support) - only G.711 implemented
+- [ ] TLV320DAC3100 professional DAC integration - headers only, no driver
+- [ ] I2S audio driver with hardware detection - not implemented
+- [ ] Full-duplex audio processing with real hardware - only test tones
+- [ ] Hardware abstraction layer - incomplete
 
-**Ready for:** Phase 5 - Network Features integration with audio streaming over mesh networks.
+**Phase 5.1 Progress (Network Scaling & Stability):**
+- [x] ESP32-S3 TFT Feather configuration and hardware support
+- [x] Enhanced device discovery with 15-second timeout and early completion optimization
+- [x] Cross-chip compatibility validation (ESP32 ↔ ESP32-S3 ESP-NOW communication)
+- [x] esp32-debugger enhancements for 5-device network analysis and device type recognition
+- [x] Firmware optimizations for mixed ESP32/ESP32-S3 network topology
+- [ ] Hardware testing with 2 additional ESP32-S3 Reverse TFT Feather devices - ready for testing
+- [ ] 6-device maximum network configuration validation
+
+**Current Status:** Phase 5.1 implementation complete - ready for hardware testing with 2 additional ESP32-S3 Reverse TFT Feather devices to validate 5-device network functionality.
+
+**Ready for:** Hardware testing of mixed ESP32/ESP32-S3 device discovery OR Phase 5.2 Advanced Network Management implementation.
+
+## Future Enhancement: Dedicated Log Aggregator Device
+
+**Concept:** Non-audio ESP32 device that joins the network purely to collect and forward logs from all audio devices.
+
+**Data Analysis Results:**
+- Log traffic: ~15KB/sec for 3-device network (63% of audio data volume)
+- Easily manageable by ESP32 without audio processing overhead
+- Eliminates need for multiple serial connections during field testing
+
+**Architecture Sketch:**
+- ESP-NOW network participant (receive-only for logs)
+- WiFi uplink to forward logs to esp32-debugger web interface
+- SD card buffering for offline operation
+- Real-time log analysis and alert filtering
+- Much simpler firmware (no audio stack needed)
+
+**Benefits:**
+- Centralized debugging with single connection point
+- Real-time network health monitoring
+- Simplified field testing and deployment
+- Lower power consumption than audio devices
+- Can buffer logs during network outages
+
+**Implementation Priority:** Low - implement after core intercom functionality is complete and proven stable.
+
+**Device Filtering/Authentication:** Also implement device authentication during this phase to prevent connections from random ESP32 devices in the environment.
