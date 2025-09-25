@@ -241,11 +241,86 @@ Hornettcom is intended to be an open source project that creates an intercom net
 - [x] **Connection recovery** - Robust handling when devices join/leave network dynamically
 
 #### 5.2: Advanced Network Management
-- [ ] **Automatic role assignment** - Fix current unreliable MAC-based role logic
-- [ ] **Network topology visualization** - Real-time mesh health monitoring via esp32-debugger
-- [ ] **Quality of Service (QoS)** - Prioritize audio traffic over control messages
-- [ ] **Bandwidth optimization** - Efficient use of ESP-NOW 250-byte packet limits
-- [ ] **Collision avoidance** - Smart timing to prevent ESP-NOW transmission conflicts
+
+**5.2.1: Intelligent Role Assignment System**
+- [ ] **Capabilities-based role selection** - Replace MAC-based with device capability assessment
+- [ ] **Dynamic role reassignment** - Handle HOST device departure/failure gracefully
+- [ ] **Load balancing logic** - Distribute HOST role based on network traffic and device performance
+- [ ] **Role priority system** - Allow manual role preferences and device-specific assignments
+- [ ] **Role stability monitoring** - Prevent unnecessary role changes that disrupt network
+
+**5.2.2: Network Topology & Health Monitoring**
+- [ ] **Real-time topology visualization** - Live network graph in esp32-debugger web interface
+- [ ] **Peer health dashboard** - Circuit breaker status, latency, packet loss per connection
+- [ ] **Network performance metrics** - Throughput, collision rate, bandwidth utilization
+- [ ] **Connection quality scoring** - RSSI, retry rates, stability metrics per peer link
+- [ ] **Predictive failure detection** - Early warning for devices about to leave network
+
+**5.2.3: Quality of Service & Traffic Management**
+- [ ] **Priority queue system** - AUDIO_FRAME > DISCOVERY > HEARTBEAT > METRICS message ordering
+- [ ] **Adaptive transmission timing** - Smart delays based on network congestion detection
+- [ ] **Bandwidth throttling** - Rate limiting for non-critical messages during high audio load
+- [ ] **Message aggregation** - Combine multiple control messages into single ESP-NOW packets
+- [ ] **Emergency traffic handling** - Critical message bypass during network saturation
+
+**5.2.4: Advanced Collision Avoidance**
+- [ ] **Time slot coordination** - TDMA-style scheduling for predictable ESP-NOW access
+- [ ] **Backoff algorithm optimization** - Exponential backoff tuned for ESP-NOW characteristics
+- [ ] **Channel monitoring** - Real-time RF activity assessment and adaptive channel selection
+- [ ] **Transmission power management** - Dynamic power adjustment based on peer distance/RSSI
+- [ ] **Mesh coordination protocols** - Distributed scheduling to prevent simultaneous transmissions
+
+**Phase 5.2 Implementation Strategy:**
+
+**Priority 1: Foundation (Week 1)**
+1. **Intelligent Role Assignment** (5.2.1) - Critical reliability fix for current MAC-based issues
+   - Implement device capability scoring based on: CPU load, memory usage, peer count, uptime
+   - Create role reassignment protocol for HOST failure scenarios
+   - Add role preference configuration via JSON metrics
+
+2. **Basic Network Monitoring** (5.2.2) - Essential visibility for debugging
+   - Extend JSON structured logging with peer health metrics
+   - Add connection quality scoring (RSSI, packet loss, latency)
+   - Create esp32-debugger dashboard for live network status
+
+**Priority 2: Performance (Week 2)**
+3. **Quality of Service** (5.2.3) - Audio quality optimization
+   - Implement priority message queuing system
+   - Add adaptive transmission timing based on network load
+   - Create bandwidth throttling for non-audio messages
+
+4. **Advanced Monitoring** (5.2.2) - Production network visibility
+   - Real-time topology visualization in esp32-debugger
+   - Predictive failure detection using trend analysis
+   - Network performance metrics collection and analysis
+
+**Priority 3: Optimization (Week 3)**
+5. **Collision Avoidance** (5.2.4) - Maximum throughput optimization
+   - Implement time slot coordination for predictable access
+   - Add channel monitoring and dynamic power management
+   - Create mesh coordination protocols for transmission scheduling
+
+**Technical Architecture:**
+
+**New Components:**
+- `network_manager.c` - Central network intelligence and coordination
+- `role_assignment.c` - Advanced role selection and management logic
+- `qos_manager.c` - Quality of service and traffic prioritization
+- `mesh_scheduler.c` - Collision avoidance and transmission coordination
+- `network_monitor.c` - Health monitoring and predictive analysis
+
+**ESP32-Debugger Enhancements:**
+- Live network topology graph with D3.js visualization
+- Real-time peer health dashboard with connection quality heatmap
+- Network performance analytics with historical trend analysis
+- Role assignment monitoring with device capability scoring
+- Collision detection and bandwidth utilization charts
+
+**Data Analysis Foundation:**
+- Extend JSON structured logging with QoS metrics, role changes, collision events
+- Add network topology snapshots for graph analysis
+- Implement streaming metrics via WebSocket for real-time dashboard updates
+- Create network event correlation for predictive failure detection
 
 #### 5.3: Production Network Features
 - [ ] **Device authentication** - Prevent connections from random ESP32 devices
