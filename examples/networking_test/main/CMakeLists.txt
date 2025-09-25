@@ -10,5 +10,7 @@ idf_component_register(
 # Define device type via compiler flags
 target_compile_definitions(${COMPONENT_LIB} PRIVATE
     CONFIG_DEVICE_ESP32_S3_ZERO=1
+    CONFIG_DEVICE_ESP32_S3_TFT_FEATHER=1
+    CONFIG_EXPECTED_NETWORK_SIZE=5
     # Host mode will be determined dynamically based on device MAC address
 )

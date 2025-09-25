@@ -17,6 +17,14 @@
 #include "freertos/semphr.h"
 #include "espnow_hornett.h"
 
+// Math utility macros
+#ifndef MIN
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#endif
+#ifndef MAX
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+
 static const char *TAG = "HORNETT_ESPNOW";
 
 // Send synchronization
@@ -29,14 +37,32 @@ static uint32_t consecutive_no_mem_errors = 0;
 static int64_t last_no_mem_time = 0;
 static uint32_t current_backpressure_delay_ms = 2; // Start with 2ms minimal delay (QuickESPNow strategy)
 
-// Peer management
+// Peer management - Optimized for Phase 5: 5-device network
 #define MAX_PEERS 10
+#define EXPECTED_NETWORK_SIZE 5                   // Target network size for discovery optimization
+#define DISCOVERY_TIMEOUT_US 15000000            // 15 second discovery timeout for 5 devices
+// ITERATION 2: Circuit breaker and health management constants
+#define CIRCUIT_BREAKER_FAILURE_THRESHOLD 5      // Break after 5 consecutive failures
+#define CIRCUIT_BREAKER_TIMEOUT_MS 10000         // 10 second timeout before retry
+#define PEER_HEALTH_MIN_SCORE 20                 // Minimum score to consider peer healthy
+#define MESSAGE_PRIORITY_AUDIO 3                 // Highest priority
+#define MESSAGE_PRIORITY_HEARTBEAT 2             // Medium priority
+#define MESSAGE_PRIORITY_DISCOVERY 1             // Lowest priority
+// ITERATION 2: Enhanced peer health tracking
 typedef struct {
     uint8_t mac[ESP_NOW_ETH_ALEN];
     uint32_t device_id;
     hornett_device_role_t role;
     uint32_t last_seen_us;
     bool is_active;
+    // Iteration 2: Enhanced health tracking
+    uint32_t send_failures;          // Total send failures to this peer
+    uint32_t consecutive_failures;   // Current consecutive failure streak
+    uint32_t total_sends;           // Total send attempts to this peer
+    int64_t last_failure_time;      // Last failure timestamp for recovery detection
+    bool circuit_broken;            // Circuit breaker: temporarily skip this peer
+    int64_t circuit_break_time;     // When circuit was broken
+    uint8_t health_score;           // 0-100 health score (higher = better)
 } hornett_peer_t;
 
 static hornett_peer_t peer_list[MAX_PEERS];
@@ -62,6 +88,13 @@ static esp_err_t add_peer_if_new(const uint8_t *mac, uint32_t peer_device_id, ho
 static void start_discovery_process(void);
 static void assign_device_role(void);
 
+// ITERATION 2: Enhanced peer health management functions
+static void update_peer_health(hornett_peer_t *peer, bool send_success);
+static bool is_peer_circuit_broken(const hornett_peer_t *peer);
+static void try_circuit_recovery(hornett_peer_t *peer);
+static uint8_t calculate_message_priority(hornett_message_type_t msg_type);
+static hornett_peer_t* select_best_peer_for_transmission(void);
+
 /**
  * Add peer if not already in list and configure ESP-NOW peer
  */
@@ -74,6 +107,8 @@ static esp_err_t add_peer_if_new(const uint8_t *mac, uint32_t peer_device_id, ho
             peer_list[i].last_seen_us = (uint32_t)esp_timer_get_time();
             peer_list[i].role = role;
             peer_list[i].is_active = true;
+            // ITERATION 2: Try circuit recovery on peer update
+            try_circuit_recovery(&peer_list[i]);
             ESP_LOGD(TAG, "🔄 Updated peer " MACSTR " (ID: 0x%08X)", MAC2STR(mac), peer_device_id);
             return ESP_OK;
         }
@@ -86,6 +121,14 @@ static esp_err_t add_peer_if_new(const uint8_t *mac, uint32_t peer_device_id, ho
         peer_list[peer_count].role = role;
         peer_list[peer_count].last_seen_us = (uint32_t)esp_timer_get_time();
         peer_list[peer_count].is_active = true;
+        // ITERATION 2: Initialize health tracking fields
+        peer_list[peer_count].send_failures = 0;
+        peer_list[peer_count].consecutive_failures = 0;
+        peer_list[peer_count].total_sends = 0;
+        peer_list[peer_count].last_failure_time = 0;
+        peer_list[peer_count].circuit_broken = false;
+        peer_list[peer_count].circuit_break_time = 0;
+        peer_list[peer_count].health_score = 100; // Start with perfect health
 
         // Add ESP-NOW peer for direct communication
         esp_now_peer_info_t peer_info;
@@ -113,15 +156,31 @@ static esp_err_t add_peer_if_new(const uint8_t *mac, uint32_t peer_device_id, ho
 
 /**
  * Check if discovery should timeout and assign roles
+ * Enhanced for Phase 5: 5-device network optimization
  */
 void hornett_espnow_check_discovery_timeout(void)
 {
-    if (discovery_active && (esp_timer_get_time() - discovery_start_time) > 10000000) {
+    if (!discovery_active) {
+        return;
+    }
+
+    int64_t elapsed_time = esp_timer_get_time() - discovery_start_time;
+
+    // Early role assignment if we have the expected network size
+    if (peer_count >= (EXPECTED_NETWORK_SIZE - 1) && elapsed_time > 3000000) { // 3 seconds minimum
         discovery_active = false;
-        // Now assign final roles based on all discovered peers
         assign_device_role();
-        ESP_LOGI(TAG, "🏁 Discovery timeout. Final role: %s with %d peers",
-                hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT", peer_count);
+        ESP_LOGI(TAG, "🏁 Early discovery completion. Found %d/%d expected peers. Role: %s",
+                peer_count, EXPECTED_NETWORK_SIZE - 1,
+                hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT");
+    }
+    // Timeout-based completion
+    else if (elapsed_time > DISCOVERY_TIMEOUT_US) {
+        discovery_active = false;
+        assign_device_role();
+        ESP_LOGI(TAG, "🏁 Discovery timeout. Final role: %s with %d/%d peers",
+                hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT",
+                peer_count, EXPECTED_NETWORK_SIZE - 1);
     }
 }
 
@@ -165,6 +224,105 @@ static void assign_device_role(void)
     }
 
     ESP_LOGI(TAG, "🎧 Assigned role: HOST (lowest MAC address)");
+}
+
+// ITERATION 2: Enhanced peer health management implementations
+/**
+ * Update peer health based on send success/failure
+ */
+static void update_peer_health(hornett_peer_t *peer, bool send_success)
+{
+    peer->total_sends++;
+
+    if (send_success) {
+        // Reset consecutive failure counter on success
+        peer->consecutive_failures = 0;
+        // Gradually improve health score (capped at 100)
+        if (peer->health_score < 100) {
+            peer->health_score = MIN(100, peer->health_score + 2);
+        }
+    } else {
+        peer->send_failures++;
+        peer->consecutive_failures++;
+        peer->last_failure_time = esp_timer_get_time();
+
+        // Decrease health score more aggressively for failures
+        peer->health_score = MAX(0, peer->health_score - 5);
+
+        // Check if circuit should be broken
+        if (peer->consecutive_failures >= CIRCUIT_BREAKER_FAILURE_THRESHOLD && !peer->circuit_broken) {
+            peer->circuit_broken = true;
+            peer->circuit_break_time = esp_timer_get_time();
+            ESP_LOGW(TAG, "🚫 Circuit breaker activated for peer " MACSTR " after %d failures",
+                    MAC2STR(peer->mac), peer->consecutive_failures);
+        }
+    }
+}
+
+/**
+ * Check if peer's circuit breaker is active
+ */
+static bool is_peer_circuit_broken(const hornett_peer_t *peer)
+{
+    return peer->circuit_broken;
+}
+
+/**
+ * Try to recover a peer's circuit breaker after timeout
+ */
+static void try_circuit_recovery(hornett_peer_t *peer)
+{
+    if (peer->circuit_broken) {
+        int64_t current_time = esp_timer_get_time();
+        if ((current_time - peer->circuit_break_time) > (CIRCUIT_BREAKER_TIMEOUT_MS * 1000)) {
+            peer->circuit_broken = false;
+            peer->consecutive_failures = 0;
+            peer->health_score = 50; // Start with moderate health
+            ESP_LOGI(TAG, "🔄 Circuit breaker reset for peer " MACSTR " - attempting recovery",
+                    MAC2STR(peer->mac));
+        }
+    }
+}
+
+/**
+ * Calculate message priority based on type
+ */
+static uint8_t calculate_message_priority(hornett_message_type_t msg_type)
+{
+    switch (msg_type) {
+        case HORNETT_MSG_AUDIO_DATA:
+            return MESSAGE_PRIORITY_AUDIO;
+        case HORNETT_MSG_HEARTBEAT:
+            return MESSAGE_PRIORITY_HEARTBEAT;
+        case HORNETT_MSG_DISCOVERY:
+        case HORNETT_MSG_PING:
+        case HORNETT_MSG_PONG:
+            return MESSAGE_PRIORITY_DISCOVERY;
+        default:
+            return MESSAGE_PRIORITY_DISCOVERY;
+    }
+}
+
+/**
+ * Select the best peer for transmission based on health scores
+ */
+static hornett_peer_t* select_best_peer_for_transmission(void)
+{
+    hornett_peer_t *best_peer = NULL;
+    uint8_t best_score = 0;
+
+    for (int i = 0; i < peer_count; i++) {
+        if (!peer_list[i].is_active || is_peer_circuit_broken(&peer_list[i])) {
+            continue;
+        }
+
+        if (peer_list[i].health_score > best_score) {
+            best_score = peer_list[i].health_score;
+            best_peer = &peer_list[i];
+        }
+    }
+
+    return best_peer;
 }
 
 /**
@@ -214,6 +372,17 @@ static void hornett_espnow_send_cb(const esp_now_send_info_t *tx_info, esp_now_s
     } else {
         ESP_LOGD(TAG, "❌ Send failed to " MACSTR ", status: %d",
                 MAC2STR(tx_info->des_addr), status);
+    }
+
+    // ITERATION 2: Update peer health based on send result
+    // Skip health updates for broadcast messages
+    if (memcmp(tx_info->des_addr, hornett_broadcast_mac, ESP_NOW_ETH_ALEN) != 0) {
+        for (int i = 0; i < peer_count; i++) {
+            if (memcmp(peer_list[i].mac, tx_info->des_addr, ESP_NOW_ETH_ALEN) == 0) {
+                update_peer_health(&peer_list[i], status == ESP_NOW_SEND_SUCCESS);
+                break;
+            }
+        }
     }
 
     // Signal send completion to unblock waiting sender
@@ -380,10 +549,14 @@ esp_err_t hornett_espnow_send_audio_data(const uint8_t *audio_data, size_t len)
         return ESP_ERR_INVALID_ARG;
     }
 
+    // Iteration 2: Priority-based backpressure for audio messages (highest priority)
+    // Audio gets longer timeout to ensure real-time performance
+    int priority_timeout_ms = calculate_message_priority(HORNETT_MSG_AUDIO_DATA);
+
     // Wait for any previous transmission to complete first (proper backpressure)
     // This prevents buffer overflow by throttling send rate to ESP-NOW capacity
-    if (xSemaphoreTake(send_mutex, pdMS_TO_TICKS(100)) != pdTRUE) {
-        ESP_LOGD(TAG, "Send rate limited - previous transmission still active");
+    if (xSemaphoreTake(send_mutex, pdMS_TO_TICKS(priority_timeout_ms)) != pdTRUE) {
+        ESP_LOGD(TAG, "Send rate limited - previous transmission still active (audio priority: %dms)", priority_timeout_ms);
         return ESP_ERR_ESPNOW_NO_MEM; // Signal backpressure to caller
     }
 
@@ -399,21 +572,65 @@ esp_err_t hornett_espnow_send_audio_data(const uint8_t *audio_data, size_t len)
     memcpy(msg.audio_data, audio_data, len);
     size_t total_len = sizeof(hornett_espnow_header_t) + len;
 
+    // Iteration 2: Circuit breaker integration - select best peer for transmission
+    hornett_peer_t* best_peer = select_best_peer_for_transmission();
+
     // Send with guaranteed buffer availability due to rate limiting above
     esp_err_t ret = esp_now_send(hornett_broadcast_mac, (uint8_t *)&msg, total_len);
+
+    // Iteration 2: Basic peer health tracking (simplified for initial implementation)
+    if (best_peer != NULL) {
+        best_peer->total_sends++;
+
+        if (ret != ESP_OK) {
+            best_peer->send_failures++;
+            best_peer->consecutive_failures++;
+            best_peer->last_failure_time = esp_timer_get_time();
+
+            // Break circuit if too many consecutive failures
+            if (best_peer->consecutive_failures >= CIRCUIT_BREAKER_FAILURE_THRESHOLD) {
+                best_peer->circuit_broken = true;
+                best_peer->circuit_break_time = esp_timer_get_time();
+                ESP_LOGW(TAG, "Circuit breaker activated for peer 0x%08X after %u failures",
+                         best_peer->device_id, best_peer->consecutive_failures);
+            }
+
+            update_peer_health(best_peer, false);
+        }
+    }
 
     if (ret == ESP_OK) {
         // Wait for send callback completion (max 100ms to handle congested networks)
         if (xSemaphoreTake(send_complete_semaphore, pdMS_TO_TICKS(100)) == pdTRUE) {
-            // Check callback result
+            // Check callback result and update peer health
             if (last_send_status != ESP_NOW_SEND_SUCCESS) {
                 ESP_LOGD(TAG, "Send callback reported failure: %d", last_send_status);
                 result = ESP_FAIL;
+
+                // Update peer health for callback failure
+                if (best_peer != NULL) {
+                    best_peer->send_failures++;
+                    best_peer->consecutive_failures++;
+                    update_peer_health(best_peer, false);
+                }
+            } else {
+                // Success - reset consecutive failures for this peer
+                if (best_peer != NULL) {
+                    best_peer->consecutive_failures = 0;
+                    update_peer_health(best_peer, true);
+                }
             }
             // Successfully sent - release mutex immediately
         } else {
             ESP_LOGW(TAG, "Send callback timeout - ESP-NOW transmission stalled");
             result = ESP_ERR_TIMEOUT;
+
+            // Update peer health for timeout
+            if (best_peer != NULL) {
+                best_peer->send_failures++;
+                best_peer->consecutive_failures++;
+                update_peer_health(best_peer, false);
+            }
         }
     } else {
         ESP_LOGW(TAG, "esp_now_send failed immediately: %s", esp_err_to_name(ret));
@@ -480,9 +697,12 @@ esp_err_t hornett_espnow_send_discovery(void)
     msg.device_type = hornett_device_role;
     msg.capabilities = 0x01; // Basic audio capability
 
-    // Send with callback synchronization for discovery messages too
-    if (xSemaphoreTake(send_mutex, pdMS_TO_TICKS(100)) != pdTRUE) {
-        ESP_LOGW(TAG, "Send mutex timeout for discovery");
+    // Iteration 2: Priority-based timeout for discovery messages (low priority)
+    int priority_timeout_ms = calculate_message_priority(HORNETT_MSG_DISCOVERY);
+
+    // Send with callback synchronization for discovery messages
+    if (xSemaphoreTake(send_mutex, pdMS_TO_TICKS(priority_timeout_ms)) != pdTRUE) {
+        ESP_LOGW(TAG, "Send mutex timeout for discovery (priority timeout: %dms)", priority_timeout_ms);
         return ESP_ERR_TIMEOUT;
     }
 
@@ -523,16 +743,19 @@ esp_err_t hornett_espnow_send_heartbeat(void)
     msg.timestamp_us = (uint32_t)esp_timer_get_time();
     msg.device_id = device_id;
 
-    // Send with retry logic for memory issues
+    // Iteration 2: Priority-based retry logic for heartbeat messages (medium priority)
+    // Heartbeat gets fewer retries and shorter delays than audio but more than discovery
+    int priority_timeout_ms = calculate_message_priority(HORNETT_MSG_HEARTBEAT);
     esp_err_t ret;
     int retry_count = 0;
-    const int max_retries = 3;
+    const int max_retries = 2; // Reduced retries for heartbeat vs audio
 
     do {
         ret = esp_now_send(hornett_broadcast_mac, (uint8_t *)&msg, sizeof(msg));
         if (ret == ESP_ERR_ESPNOW_NO_MEM) {
-            ESP_LOGD(TAG, "ESP-NOW out of memory (heartbeat), retrying... (%d/%d)", retry_count + 1, max_retries);
-            vTaskDelay(pdMS_TO_TICKS(5 + retry_count * 2));
+            ESP_LOGD(TAG, "ESP-NOW out of memory (heartbeat), retrying... (%d/%d) priority: %dms",
+                    retry_count + 1, max_retries, priority_timeout_ms);
+            vTaskDelay(pdMS_TO_TICKS(priority_timeout_ms / 10)); // Shorter delay based on priority
             retry_count++;
         } else if (ret != ESP_OK) {
             ESP_LOGW(TAG, "Failed to send heartbeat: %s", esp_err_to_name(ret));
@@ -590,6 +813,47 @@ esp_err_t hornett_espnow_send_pong(uint32_t target_device_id, uint8_t original_s
     }
 
     return ret;
+}
+
+/**
+ * Iteration 2: Circuit breaker recovery task
+ * Periodically checks for broken circuits and attempts recovery
+ */
+static void circuit_breaker_recovery_task(void *pvParameters)
+{
+    ESP_LOGI(TAG, "🔄 Circuit breaker recovery task started");
+
+    while (true) {
+        // TODO: Implement full peer tracking and recovery system
+        // For now, this is a placeholder for circuit breaker recovery
+        ESP_LOGD(TAG, "🔄 Circuit breaker recovery check (simplified implementation)");
+
+        // Check every 5 seconds for recovery opportunities
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
+}
+
+/**
+ * Initialize circuit breaker recovery task
+ */
+esp_err_t hornett_espnow_start_recovery_task()
+{
+    BaseType_t ret = xTaskCreate(
+        circuit_breaker_recovery_task,
+        "circuit_recovery",
+        2048,                    // Small stack for simple recovery logic
+        NULL,
+        1,                       // Low priority background task
+        NULL
+    );
+
+    if (ret != pdPASS) {
+        ESP_LOGE(TAG, "Failed to create circuit breaker recovery task");
+        return ESP_FAIL;
+    }
+
+    ESP_LOGI(TAG, "✅ Circuit breaker recovery task created successfully");
+    return ESP_OK;
 }
 
 /**

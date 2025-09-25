@@ -55,6 +55,7 @@ export interface AnalysisResult {
   };
   devices: Array<{
     name: string;
+    displayName: string; // Phase 5: Human-readable device type name
     totalLogs: number;
     errors: number;
     reboots: number;
@@ -86,6 +87,39 @@ export interface AnalysisResult {
     p95Latency: number;
     highLatencyEvents: number;
     totalMeasurements: number;
+  };
+  // Iteration 2: Enhanced Error Handling & Recovery Analysis
+  circuitBreakerAnalysis: {
+    totalActivations: number;
+    recoveryAttempts: number;
+    recoverySuccessRate: number;
+    activations: Array<{
+      device: string;
+      peerId: string;
+      timestamp: Date;
+      consecutiveFailures: number;
+    }>;
+    recoveryEvents: Array<{
+      device: string;
+      peerId: string;
+      timestamp: Date;
+      success: boolean;
+    }>;
+  };
+  messagePriorityAnalysis: {
+    audioMessages: { attempts: number; timeouts: number; avgTimeout: number };
+    heartbeatMessages: { attempts: number; timeouts: number; avgTimeout: number };
+    discoveryMessages: { attempts: number; timeouts: number; avgTimeout: number };
+    priorityEffectiveness: number;
+    congestionEvents: number;
+  };
+  peerHealthAnalysis: {
+    totalPeers: number;
+    healthyPeers: number;
+    degradedPeers: number;
+    failedPeers: number;
+    avgHealthScore: number;
+    healthDistribution: Array<{ device: string; peerId: string; score: number; status: string }>;
   };
   summary: string;
 }

@@ -48,6 +48,19 @@ menu "Hornett Network Test Configuration"
             - LED and button pin assignments
             - Compact form factor optimized pinout
 
+    config DEVICE_ESP32_S3_TFT_FEATHER
+        bool "Build for Adafruit ESP32-S3 Reverse TFT Feather"
+        default n
+        help
+            Select this option when building for ESP32-S3 Reverse TFT Feather device.
+            Features a 135x240 TFT display, NeoPixel, and ESP32-S3 microcontroller.
+
+            This affects:
+            - Device naming and identification
+            - LED and NeoPixel pin assignments
+            - TFT display configuration
+            - Enhanced Phase 5 network features with visual status
+
     config MESH_FIXED_ROOT
         bool "Make this device a fixed mesh root"
         default n

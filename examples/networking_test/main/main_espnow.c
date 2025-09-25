@@ -51,6 +51,17 @@ static const char *TAG = "HORNETT_ESPNOW_MAIN";
     #define HAS_RGB_LED 1
     #define RGB_LED_PIN 21
     #define RGB_LED_COUNT 1
+#elif CONFIG_DEVICE_ESP32_S3_TFT_FEATHER
+    #define DEVICE_NAME "ESP32S3-TFT-Feather-Test"
+    #define DEVICE_TYPE "ESP32-S3-TFT-Feather"
+    #define LED_PIN 13  // ESP32-S3 Reverse TFT Feather built-in LED
+    #define BUTTON_PIN 0  // ESP32-S3 common boot button
+    #define HAS_RGB_LED 1
+    #define RGB_LED_PIN 33  // ESP32-S3 Reverse TFT Feather NeoPixel
+    #define RGB_LED_COUNT 1
+    #define HAS_TFT_DISPLAY 1
+    #define TFT_WIDTH 135
+    #define TFT_HEIGHT 240
 #else
     #define DEVICE_NAME "ESP32-Generic-Test"
     #define DEVICE_TYPE "ESP32-Generic"
@@ -609,8 +620,9 @@ static void audio_test_task(void *pvParameters)
                     // Get and log audio statistics
                     audio_stream_config_t stats;
                     if (audio_integration_get_stats(&stats) == ESP_OK) {
-                        ESP_LOGI(TAG, "📊 Audio Stats: Sent: %lu, Received: %lu",
-                                 stats.frames_sent, stats.frames_received);
+                        ESP_LOGI(TAG, "📊 Audio Stats: Sent: %lu, Received: %lu, Role: %s",
+                                 stats.frames_sent, stats.frames_received,
+                                 hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT");
 
                         // Output structured JSON metrics for parsing
                         uint32_t heap_free = esp_get_free_heap_size();
@@ -626,8 +638,29 @@ static void audio_test_task(void *pvParameters)
                             stats.frames_received,
                             latest_latency_us, // Use most recent valid latency measurement
                             heap_free,
-                            0  // errors - could track error count
+                            0,  // errors - could track error count
+                            hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT"
                         );
+
+                        // Output comprehensive system summary every 5 seconds (250 frames)
+                        if (frame_counter % 250 == 0) {
+                            // TODO: Get actual peer count and circuit breaker status
+                            uint32_t peers_connected = 1; // Placeholder - should count actual connected peers
+                            bool circuit_breaker_active = false; // Placeholder - should check circuit breaker state
+                            uint32_t uptime_ms = esp_timer_get_time() / 1000;
+
+                            metrics_json_output_system_summary(
+                                device_id,
+                                hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT",
+                                stats.frames_sent,
+                                stats.frames_received,
+                                heap_free,
+                                0, // errors
+                                peers_connected,
+                                circuit_breaker_active,
+                                uptime_ms
+                            );
+                        }
                     }
                 }
 
@@ -689,6 +722,14 @@ void app_main(void)
 
     // Set message handler
     hornett_espnow_set_message_handler(message_handler);
+
+    // Iteration 2: Start circuit breaker recovery task for enhanced error handling
+    ret = hornett_espnow_start_recovery_task();
+    if (ret != ESP_OK) {
+        ESP_LOGW(TAG, "⚠️ Circuit breaker recovery task failed to start: %s", esp_err_to_name(ret));
+    } else {
+        ESP_LOGI(TAG, "✅ Circuit breaker recovery system initialized");
+    }
 
     // Initialize audio integration system
     esp_err_t audio_ret = audio_integration_init(AUDIO_CODEC_G711_PCMU);
