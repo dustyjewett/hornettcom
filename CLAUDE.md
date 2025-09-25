@@ -9,7 +9,9 @@ This is the Hornettcom project - an open source intercom network system with BYO
 ## Project Plan Management
 
 ALWAYS maintain PROJECT_PLAN.md as the central planning document:
+- Update task status by changing `[ ]` to `[-]` when tasks are in progress
 - Update task status by changing `[ ]` to `[x]` when tasks are completed
+- Tasks are not complete until they've been validated through testing
 - Add new tasks to appropriate phases as they are identified
 - Update the "Current Status" section to reflect current progress
 - When starting work on a new phase, update the status section accordingly
@@ -22,6 +24,11 @@ ALWAYS maintain PROJECT_PLAN.md as the central planning document:
 - Focus on power efficiency throughout all design decisions
 - Maintain compatibility with standard TRRS headphone connections
 - Document all technical decisions and trade-offs in PROJECT_PLAN.md
+- When building a new feature, ensure that you write test/validation code with esp32-debugger alongside the feature. 
+  - Loosely follow a TDD approach: write test/validation first, then write code to pass the tests. 
+  - Raw logs should only be used to track down issues. Validation of expected behavior must be written into esp32-debugger.
+  - Feel free to create api endpoints that are easier for claude to use, alongside the esp32-debugger api.
+  - Create and update esp32-debugger documentation so that you (claude) are able to utilize it properly.
 
 ## Problem-Solving Approach
 

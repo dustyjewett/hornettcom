@@ -7,6 +7,7 @@
 
 #include "audio_integration.h"
 #include "metrics_json.h"
+#include "espnow_hornett.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -324,8 +325,9 @@ esp_err_t audio_integration_handle_frame(const audio_frame_payload_t* audio_payl
 
         uint32_t heap_free = esp_get_free_heap_size();
 
-        ESP_LOGI(TAG, "📊 Recv Stats: Sent: %lu, Received: %lu (every 50 recv frames)",
-                 stats.frames_sent, stats.frames_received);
+        ESP_LOGI(TAG, "📊 Recv Stats: Sent: %lu, Received: %lu, Role: %s (every 50 recv frames)",
+                 stats.frames_sent, stats.frames_received,
+                 hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT");
 
         metrics_json_output_performance(
             device_id,
@@ -333,7 +335,8 @@ esp_err_t audio_integration_handle_frame(const audio_frame_payload_t* audio_payl
             stats.frames_received,
             0, // latency_us - receiving devices don't track sending latency
             heap_free,
-            0  // errors
+            0,  // errors
+            hornett_device_role == HORNETT_DEVICE_HOST ? "HOST" : "CLIENT"
         );
     }
 

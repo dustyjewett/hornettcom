@@ -12,6 +12,8 @@ const Dashboard = () => {
   const [showDurationDropdown, setShowDurationDropdown] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [resetStatus, setResetStatus] = useState<{message: string; type: 'success' | 'error' | 'info'} | null>(null);
+  const [captureStartTime, setCaptureStartTime] = useState<number | null>(null);
+  const [captureTimeRemaining, setCaptureTimeRemaining] = useState<number | null>(null);
 
   // Duration options in milliseconds
   const durationOptions = [
@@ -27,6 +29,13 @@ const Dashboard = () => {
     if (ms < 60000) return `${ms / 1000}s`;
     if (ms < 3600000) return `${ms / 60000}m`;
     return `${ms / 3600000}h`;
+  };
+
+  const formatTimeRemaining = (ms: number) => {
+    if (ms <= 0) return '0:00';
+    const minutes = Math.floor(ms / 60000);
+    const seconds = Math.floor((ms % 60000) / 1000);
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
 
   const handleStartCapture = async () => {
@@ -46,6 +55,16 @@ const Dashboard = () => {
         setCurrentCaptureId(result.captureId);
         setIsCapturing(true);
         setShowDurationDropdown(false);
+
+        // Initialize countdown timer for timed captures
+        if (captureDuration > 0) {
+          setCaptureStartTime(Date.now());
+          setCaptureTimeRemaining(captureDuration);
+        } else {
+          setCaptureStartTime(null);
+          setCaptureTimeRemaining(null);
+        }
+
         console.log('✅ Capture started:', result.captureId);
       }
     } catch (error) {
@@ -64,6 +83,8 @@ const Dashboard = () => {
       if (response.ok) {
         setIsCapturing(false);
         setCurrentCaptureId(null);
+        setCaptureStartTime(null);
+        setCaptureTimeRemaining(null);
         console.log('✅ Capture stopped');
       }
     } catch (error) {
@@ -127,6 +148,33 @@ const Dashboard = () => {
     }
   };
 
+  // Countdown timer effect
+  useEffect(() => {
+    let intervalId: NodeJS.Timeout | null = null;
+
+    if (isCapturing && captureStartTime && captureTimeRemaining !== null && captureTimeRemaining > 0) {
+      intervalId = setInterval(() => {
+        const elapsed = Date.now() - captureStartTime;
+        const remaining = Math.max(0, captureDuration - elapsed);
+        setCaptureTimeRemaining(remaining);
+
+        // Auto-stop when countdown reaches zero
+        if (remaining <= 0) {
+          setIsCapturing(false);
+          setCurrentCaptureId(null);
+          setCaptureStartTime(null);
+          setCaptureTimeRemaining(null);
+        }
+      }, 1000);
+    }
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [isCapturing, captureStartTime, captureTimeRemaining, captureDuration]);
+
   // Check capture status on component mount
   useEffect(() => {
     const checkCaptureStatus = async () => {
@@ -159,16 +207,28 @@ const Dashboard = () => {
       console.log(`🔄 Reset summary:`, data);
     };
 
-    const handleCaptureStarted = (data: { captureId: string; name: string }) => {
+    const handleCaptureStarted = (data: { captureId: string; name: string; durationMs?: number }) => {
       console.log('📊 Capture started via socket:', data);
       setIsCapturing(true);
       setCurrentCaptureId(data.captureId);
+
+      // Initialize countdown if duration is specified
+      if (data.durationMs && data.durationMs > 0) {
+        setCaptureStartTime(Date.now());
+        setCaptureTimeRemaining(data.durationMs);
+        setCaptureDuration(data.durationMs);
+      } else {
+        setCaptureStartTime(null);
+        setCaptureTimeRemaining(null);
+      }
     };
 
     const handleCaptureStopped = (data: { captureId: string; reason?: string }) => {
       console.log('📊 Capture stopped via socket:', data);
       setIsCapturing(false);
       setCurrentCaptureId(null);
+      setCaptureStartTime(null);
+      setCaptureTimeRemaining(null);
     };
 
     socket.on('device-reset', handleDeviceReset);
@@ -294,26 +354,55 @@ const Dashboard = () => {
               </div>
             )}
 
-            <button
-              onClick={isCapturing ? handleStopCapture : handleStartCapture}
-              className={`flex items-center px-6 py-3 rounded-lg font-medium text-sm transition-all duration-200 shadow-sm ${
-                isCapturing
-                  ? 'bg-red-600 text-white hover:bg-red-700 hover:shadow-md'
-                  : 'bg-blue-600 text-white hover:bg-blue-700 hover:shadow-md'
-              }`}
-            >
-              {isCapturing ? (
-                <>
-                  <Square className="w-4 h-4 mr-2" />
-                  Stop Capture
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4 mr-2" />
-                  Start Capture
-                </>
+            <div className="flex items-center space-x-3">
+              {/* Capture Status Display */}
+              {isCapturing && (
+                <div className={`flex items-center px-4 py-2 rounded-lg border ${
+                  captureTimeRemaining !== null && captureTimeRemaining > 0
+                    ? 'bg-orange-100 border-orange-200'
+                    : 'bg-green-100 border-green-200'
+                }`}>
+                  <div className="flex items-center space-x-2">
+                    <div className={`w-2 h-2 rounded-full animate-pulse ${
+                      captureTimeRemaining !== null && captureTimeRemaining > 0
+                        ? 'bg-orange-500'
+                        : 'bg-green-500'
+                    }`}></div>
+                    <span className={`font-mono font-medium text-sm ${
+                      captureTimeRemaining !== null && captureTimeRemaining > 0
+                        ? 'text-orange-800'
+                        : 'text-green-800'
+                    }`}>
+                      {captureTimeRemaining !== null && captureTimeRemaining > 0
+                        ? formatTimeRemaining(captureTimeRemaining)
+                        : 'Recording...'
+                      }
+                    </span>
+                  </div>
+                </div>
               )}
-            </button>
+
+              <button
+                onClick={isCapturing ? handleStopCapture : handleStartCapture}
+                className={`flex items-center px-6 py-3 rounded-lg font-medium text-sm transition-all duration-200 shadow-sm ${
+                  isCapturing
+                    ? 'bg-red-600 text-white hover:bg-red-700 hover:shadow-md'
+                    : 'bg-blue-600 text-white hover:bg-blue-700 hover:shadow-md'
+                }`}
+              >
+                {isCapturing ? (
+                  <>
+                    <Square className="w-4 h-4 mr-2" />
+                    Stop Capture
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-4 h-4 mr-2" />
+                    Start Capture
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>

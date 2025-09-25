@@ -22,7 +22,8 @@ void metrics_json_output_performance(
     uint32_t frames_received,
     uint32_t latency_us,
     uint32_t heap_free_bytes,
-    uint32_t errors
+    uint32_t errors,
+    const char* role
 );
 
 /**
@@ -51,6 +52,21 @@ void metrics_json_output_audio_received(
     uint32_t sequence,
     const char* codec,
     uint32_t frame_size
+);
+
+/**
+ * @brief Output comprehensive system summary event (Single Event Logging)
+ */
+void metrics_json_output_system_summary(
+    uint32_t device_id,
+    const char* role,
+    uint32_t frames_sent,
+    uint32_t frames_received,
+    uint32_t heap_free_bytes,
+    uint32_t errors,
+    uint32_t peers_connected,
+    bool circuit_breaker_active,
+    uint32_t uptime_ms
 );
 
 #ifdef __cplusplus

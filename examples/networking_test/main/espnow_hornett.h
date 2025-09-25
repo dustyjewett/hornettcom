@@ -106,6 +106,7 @@ esp_err_t hornett_espnow_send_discovery(void);
 esp_err_t hornett_espnow_send_heartbeat(void);
 esp_err_t hornett_espnow_send_ping(void);
 esp_err_t hornett_espnow_send_pong(uint32_t target_device_id, uint8_t original_sequence);
+esp_err_t hornett_espnow_start_recovery_task(void);
 void hornett_espnow_set_message_handler(void (*handler)(const hornett_espnow_header_t *header, const uint8_t *payload, size_t payload_len));
 
 // Device role
