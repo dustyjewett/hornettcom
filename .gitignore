@@ -40,6 +40,7 @@ docs/doxygen/
 # Test Results
 test_results/
 coverage/
+examples/networking_test/esp32-debugger/captures/
 
 # Temporary Files
 *.log
